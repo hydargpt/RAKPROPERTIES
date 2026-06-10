@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>My Leads — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / MY LEADS
+  DEVELOPER NOTES
+  1. Sample rows marked <!- - DATA - ->; bind to your API.
+  2. "Register a lead" panel is a working demo — replace the
+     submit handler with your POST. Deep link: #register opens
+     the panel (used by dashboard & projects pages).
+  3. Lead-protection expiry shown as a chip; adjust the 60-day
+     policy copy to your actual terms.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c; --rak-terracotta:#af5f46; --rak-powder:#bfd2e4; --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa; --rak-white:#fff;
+    --rak-navy-10:rgba(5,28,44,.08); --rak-navy-20:rgba(5,28,44,.2); --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto;display:block} /* RAK emblem — sized to sit lightly in the bar */
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+
+  .btn{display:inline-block;padding:0 25px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:11px;text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-navy);font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+  .btn.ghost{background:transparent;color:var(--rak-navy)}
+  .btn.ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+
+  /* Pipeline summary */
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}
+  .stage{background:var(--rak-white);border:1px solid var(--rak-navy-10);padding:16px 18px;border-top:3px solid var(--rak-powder)}
+  .stage:nth-child(2){border-top-color:var(--rak-sage)}
+  .stage:nth-child(3){border-top-color:var(--rak-terracotta)}
+  .stage:nth-child(4){border-top-color:var(--rak-navy)}
+  .stage:nth-child(5){border-top-color:#2e5238}
+  .stage .k{font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .stage .v{font-family:var(--font-display);font-size:26px;margin-top:4px}
+
+  /* Filters + table card */
+  .card{background:var(--rak-white);border:1px solid var(--rak-navy-10)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--rak-navy-10);flex-wrap:wrap}
+  .card-head h2{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:50px;border:1px solid var(--rak-navy-20);background:transparent;color:var(--rak-navy-60);cursor:pointer;transition:all .2s}
+  .chip:hover{border-color:var(--rak-navy);color:var(--rak-navy)}
+  .chip.active{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+  .filters input[type=search]{height:36px;width:200px;padding:0 14px;font-family:var(--font-body);font-size:13px;background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none}
+  .filters input[type=search]:focus{border-bottom-color:var(--rak-terracotta)}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);text-align:left;padding:14px 24px;border-bottom:1px solid var(--rak-navy-10);white-space:nowrap}
+  td{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--rak-mist)}
+  td .nm{font-family:var(--font-medium);display:block}
+  td .sub{font-size:11px;color:var(--rak-navy-60)}
+  .status{display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:50px;white-space:nowrap}
+  .status.new{background:var(--rak-mist);color:var(--rak-navy)}
+  .status.contacted{background:#eaf1f7;color:#1d4568}
+  .status.visit{background:#f6ece8;color:var(--rak-terracotta)}
+  .status.negotiation{background:#efe9d9;color:#6b5520}
+  .status.won{background:#e9f0e9;color:#2e5238}
+  .status.lost{background:#f3f3f3;color:#888}
+  .expiry{font-size:11px;color:var(--rak-navy-60);white-space:nowrap}
+  .expiry.warn{color:var(--rak-terracotta);font-family:var(--font-medium)}
+  .row-cta{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);white-space:nowrap}
+  .row-cta:hover{text-decoration:underline}
+
+  /* Register panel */
+  .reg-panel{display:none;background:var(--rak-white);border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-terracotta);padding:30px;margin-bottom:26px}
+  .reg-panel.show{display:block}
+  .reg-panel h2{font-family:var(--font-display);font-weight:400;font-size:24px;margin-bottom:4px}
+  .reg-panel .note{font-size:12px;color:var(--rak-navy-60);margin-bottom:22px}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+  label{display:block;font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+  input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;height:46px;padding:0 14px;font-family:var(--font-body);font-size:14px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  textarea{height:auto;min-height:70px;padding:12px 14px;resize:vertical}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23051c2c' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+  input:focus,select:focus,textarea:focus{border-bottom-color:var(--rak-terracotta)}
+  .span-3{grid-column:1/-1}
+  .span-2{grid-column:span 2}
+  .upload{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--rak-mist);border:1px dashed var(--rak-navy-20);padding:9px 14px;flex-wrap:wrap}
+  .upload .hint{font-size:12px;color:var(--rak-navy-60)}
+  .upload .file-name{font-size:13px;font-family:var(--font-medium)}
+  .upload input{display:none}
+  .btn-ghost-sm{display:inline-block;padding:0 18px;height:32px;line-height:29px;border-radius:50px;border:2px solid var(--rak-navy);background:transparent;color:var(--rak-navy);font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .btn-ghost-sm:hover{background:var(--rak-navy);color:var(--rak-white)}
+  .reg-actions{display:flex;gap:12px;margin-top:22px;align-items:center;flex-wrap:wrap}
+  .form-msg{display:none;font-size:13px;color:var(--rak-terracotta);font-family:var(--font-medium)}
+  .form-msg.show{display:inline}
+  .lead-ok{display:none;border-top:3px solid var(--rak-terracotta);padding-top:20px}
+  .lead-ok.show{display:block}
+  .lead-ok h3{font-family:var(--font-display);font-weight:400;font-size:24px;margin:6px 0 10px}
+  .lead-ok .ref{font-size:14px;margin-bottom:8px}
+  .lead-ok .ref b{font-family:var(--font-medium);font-weight:normal;letter-spacing:.5px}
+  .lead-ok .copy{font-size:13px;color:var(--rak-navy-60);max-width:560px}
+
+  /* ---------- Confirmation dialog (explicit next actions) ---------- */
+  .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(5,28,44,.55);z-index:50;padding:24px;overflow:auto}
+  .confirm-overlay.show{display:flex;align-items:center;justify-content:center}
+  .confirm{max-width:460px;width:100%;background:var(--rak-white);padding:30px;border-top:3px solid var(--rak-terracotta)}
+  .confirm h3{font-family:var(--font-display);font-weight:400;font-size:22px;margin-bottom:10px}
+  .confirm p{font-size:13px;color:var(--rak-navy-60);line-height:1.6em}
+  .confirm-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  @media (max-width:1024px){
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .fgrid{grid-template-columns:1fr 1fr}
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .nav a.active{background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);border-bottom:1px solid var(--rak-navy-10)}
+  }
+  @media (max-width:640px){
+    .pipeline{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr}h1{font-size:28px}
+    input[type=text],input[type=email],input[type=tel],select,textarea,.filters input[type=search]{font-size:16px} /* prevents iOS zoom-on-focus */
+    .filters input[type=search]{width:100%}
+    .brand img{height:28px}
+    /* leads table becomes stacked cards */
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{padding:14px 18px;border-bottom:1px solid var(--rak-navy-10)}
+    tr:last-child{border-bottom:none}
+    td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+    td:first-child{display:block;text-align:left;margin-bottom:2px}
+    td::before{content:"";font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rak-navy-60)}
+    td:first-child::before{display:none}
+    td:nth-child(2)::before{content:"Contact"}
+    td:nth-child(3)::before{content:"Project interest"}
+    td:nth-child(4)::before{content:"Registered"}
+    td:nth-child(5)::before{content:"Protection"}
+    td:nth-child(6)::before{content:"Status"}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="broker-dashboard.html" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="broker-dashboard.html">Dashboard</a>
+      <a href="broker-projects.html">Projects &amp; resources</a>
+      <a href="#" class="active" aria-current="page">My leads</a>
+      <a href="broker-bookings.html">Bookings</a>
+      <a href="broker-commissions.html">Commissions</a>
+      <a href="broker-help.html">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button> <!-- TODO: call your sign-out endpoint first -->
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="head">
+    <div>
+      <p class="eyebrow">Broker Portal</p>
+      <h1>My leads</h1>
+    </div>
+    <button class="btn" type="button" id="toggle-reg">+ Register a lead</button>
+  </div>
+
+  <!-- ============ REGISTER A LEAD ============ -->
+  <section class="reg-panel" id="reg-panel" aria-label="Register a lead">
+    <h2>Register a new lead</h2>
+    <p class="note">Tell us about your client and we’ll take care of the rest. Leads are confirmed within one working day, with 60-day protection from the moment of approval. <!-- DATA: adjust to actual policy --></p>
+    <form id="lead-form" action="#" method="post" novalidate>
+      <div class="fgrid">
+        <!-- Field set aligned to the live portal's Register Leads screen -->
+        <div>
+          <label for="LeadSalutation">Salutation</label>
+          <select id="LeadSalutation"><option value="">Select</option><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Dr.</option></select>
+        </div>
+        <div class="span-2"><label for="LeadName">Full name — as on Emirates ID / passport *</label><input type="text" id="LeadName" required></div>
+        <div><label for="LeadMobile">Mobile *</label><input type="tel" id="LeadMobile" placeholder="+971 5x xxx xxxx" required></div>
+        <div><label for="LeadEmail">Email *</label><input type="email" id="LeadEmail" placeholder="name@email.com" required></div>
+        <div><label for="LeadPassport">Passport number *</label><input type="text" id="LeadPassport" required></div>
+        <div>
+          <label for="LeadProject">Project of interest *</label>
+          <select id="LeadProject" required> <!-- Two masterplans: Mina & The Strand -->
+            <option value="">Select project</option>
+            <optgroup label="Mina">
+              <option>Nura</option><option>Solera</option><option>Mirasol</option><option>Mirasol II</option><option>Skai</option>
+              <option>Anantara Residences</option><option>Enta Mina</option><option>Quattro Del Mar</option>
+              <option>Cape Hayat</option><option>Beach House</option>
+            </optgroup>
+            <optgroup label="The Strand">
+              <option>Lunara</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label for="LeadBudget">Budget (AED)</label>
+          <select id="LeadBudget">
+            <option value="">Select range</option>
+            <option>Under 1M</option><option>1M – 2M</option><option>2M – 4M</option><option>4M – 7M</option><option>7M+</option>
+          </select>
+        </div>
+        <div>
+          <label for="LeadNationality">Nationality</label>
+          <select id="LeadNationality">
+            <option value="">Select</option>
+            <option>Emirati</option><option>Saudi</option><option>Indian</option><option>British</option>
+            <option>Russian</option><option>Chinese</option><option>German</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="LeadResidence">Country of residence</label>
+          <select id="LeadResidence">
+            <option value="">Select</option>
+            <option>United Arab Emirates</option><option>Saudi Arabia</option><option>India</option><option>United Kingdom</option>
+            <option>Russia</option><option>China</option><option>Germany</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="LeadLang">Language preference</label>
+          <select id="LeadLang">
+            <option value="">Select</option>
+            <option>English</option><option>Arabic</option><option>Hindi</option><option>Russian</option><option>Urdu</option>
+          </select>
+        </div>
+        <div class="span-3"><label for="LeadAddress">Official address</label><input type="text" id="LeadAddress" placeholder="Street, city, country"></div>
+        <div class="span-3">
+          <label for="LeadPassFile">Client passport copy</label>
+          <div class="upload">
+            <span class="file-name" id="fn-pass">No file selected</span>
+            <span class="hint">PDF or image · max 4&nbsp;MB</span>
+            <button type="button" class="btn-ghost-sm" onclick="document.getElementById('LeadPassFile').click()">Upload</button>
+            <input type="file" id="LeadPassFile" accept=".pdf,.jpg,.jpeg,.png">
+          </div>
+        </div>
+        <div class="span-3"><label for="LeadNotes">Notes</label><textarea id="LeadNotes" placeholder="Preferences, timeline, unit type…"></textarea></div>
+      </div>
+      <div class="reg-actions">
+        <button type="submit" class="btn">Submit lead</button>
+        <button type="button" class="btn ghost" id="cancel-reg">Cancel</button>
+        <span class="form-msg" id="lead-msg" role="alert">Please complete the required fields — name, mobile, email, passport number and project.</span>
+      </div>
+    </form>
+
+    <!-- Success state (mockup — shown after submit) -->
+    <div class="lead-ok" id="lead-ok" role="status">
+      <p class="eyebrow">Lead received</p>
+      <h3>Thank you — your lead has been submitted</h3>
+      <p class="ref">Lead ID <b>27412</b></p> <!-- matches the portal's numeric lead IDs -->
+      <p class="copy">Our team is now running a duplicate check against existing records. You’ll receive confirmation within one working day, and your 60-day protection begins the moment the lead is approved.</p>
+      <div class="reg-actions">
+        <button type="button" class="btn" id="lead-another">Register another lead</button>
+        <button type="button" class="btn ghost" id="lead-close">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE SUMMARY ============ -->
+  <section class="pipeline" aria-label="Pipeline summary"> <!-- DATA -->
+    <div class="stage"><p class="k">New</p><p class="v">3</p></div>
+    <div class="stage"><p class="k">Contacted</p><p class="v">5</p></div>
+    <div class="stage"><p class="k">Site visit</p><p class="v">4</p></div>
+    <div class="stage"><p class="k">Negotiation</p><p class="v">2</p></div>
+    <div class="stage"><p class="k">Won (YTD)</p><p class="v">7</p></div>
+  </section>
+
+  <!-- ============ LEADS TABLE ============ -->
+  <section class="card" aria-label="Leads">
+    <div class="card-head">
+      <h2>All leads</h2>
+      <div class="filters" role="group" aria-label="Filter leads">
+        <button class="chip active" data-f="all" type="button">All</button>
+        <button class="chip" data-f="new" type="button">New</button>
+        <button class="chip" data-f="contacted" type="button">Contacted</button>
+        <button class="chip" data-f="visit" type="button">Site visit</button>
+        <button class="chip" data-f="negotiation" type="button">Negotiation</button>
+        <button class="chip" data-f="won" type="button">Won</button>
+        <button class="chip" data-f="lost" type="button">Lost</button>
+        <input type="search" id="q" placeholder="Search client or project…" aria-label="Search leads">
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table> <!-- DATA: bind lead rows -->
+        <thead>
+          <tr><th>Client</th><th>Contact</th><th>Project interest</th><th>Registered</th><th>Protection expiry</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="rows">
+          <tr data-s="negotiation" data-t="sarah mansoor nura">
+            <td><span class="nm">Sarah Mansoor</span><span class="sub">Budget 2M – 4M</span></td>
+            <td><span class="sub">+971 50 123 4567<br>sarah.m@email.com</span></td>
+            <td>Nura — 2BR</td>
+            <td>28 Apr 2026</td>
+            <td><span class="expiry warn">17 days left</span></td>
+            <td><span class="status negotiation">Negotiation</span></td>
+            <td><a class="row-cta" href="broker-bookings.html#new">Reserve a unit</a></td>
+          </tr>
+          <tr data-s="visit" data-t="james whitfield solera">
+            <td><span class="nm">James Whitfield</span><span class="sub">Budget under 1M</span></td>
+            <td><span class="sub">+44 7700 900123<br>j.whitfield@email.com</span></td>
+            <td>Solera — Studio</td>
+            <td>14 May 2026</td>
+            <td><span class="expiry">33 days left</span></td>
+            <td><span class="status visit">Site visit · 12 Jun</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('outcome');return false;">Record outcome</a></td>
+          </tr>
+          <tr data-s="visit" data-t="alia rahman mirasol ii">
+            <td><span class="nm">Alia Rahman</span><span class="sub">Budget 1M – 2M</span></td>
+            <td><span class="sub">+971 55 987 1122</span></td>
+            <td>Mirasol II — 1BR</td>
+            <td>20 May 2026</td>
+            <td><span class="expiry">39 days left</span></td>
+            <td><span class="status visit">Site visit · 14 Jun</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('outcome');return false;">Record outcome</a></td>
+          </tr>
+          <tr data-s="contacted" data-t="dmitri volkov anantara residences">
+            <td><span class="nm">Dmitri Volkov</span><span class="sub">Budget 7M+</span></td>
+            <td><span class="sub">+7 916 555 0199<br>d.volkov@email.com</span></td>
+            <td>Anantara Residences — Sky Villa</td>
+            <td>30 May 2026</td>
+            <td><span class="expiry">49 days left</span></td>
+            <td><span class="status contacted">Contacted</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('visit');return false;">Book site visit</a></td>
+          </tr>
+          <tr data-s="new" data-t="fatima al shamsi skai">
+            <td><span class="nm">Fatima Al Shamsi</span><span class="sub">Budget 1M – 2M</span></td>
+            <td><span class="sub">+971 52 446 7788</span></td>
+            <td>Skai — 2BR</td>
+            <td>8 Jun 2026</td>
+            <td><span class="expiry">58 days left</span></td>
+            <td><span class="status new">New</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('contacted');return false;">Mark contacted</a></td>
+          </tr>
+          <tr data-s="won" data-t="omar haddad nura">
+            <td><span class="nm">Omar Haddad</span><span class="sub">Budget 1M – 2M</span></td>
+            <td><span class="sub">+971 56 334 2211</span></td>
+            <td>Nura — 1BR (N-1109)</td>
+            <td>2 Mar 2026</td>
+            <td><span class="expiry">—</span></td>
+            <td><span class="status won">Won · booked</span></td>
+            <td><a class="row-cta" href="broker-bookings.html">View booking</a></td>
+          </tr>
+          <tr data-s="lost" data-t="chen wei quattro del mar">
+            <td><span class="nm">Chen Wei</span><span class="sub">Budget 2M – 4M</span></td>
+            <td><span class="sub">+86 138 0013 8000</span></td>
+            <td>Quattro Del Mar — 3BR</td>
+            <td>18 Feb 2026</td>
+            <td><span class="expiry">Expired</span></td>
+            <td><span class="status lost">Lost</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('reopen');return false;">Re-open lead</a></td>
+          </tr>
+          <tr id="ld-empty" style="display:none"><td colspan="7" style="color:var(--rak-navy-60)">No leads match — try a different stage or search term.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved</footer>
+
+<!-- ============ NEXT-ACTION CONFIRMATION (mockup) ============ -->
+<div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="confirm">
+    <p class="eyebrow">Next step</p>
+    <h3 id="confirm-title"></h3>
+    <p id="confirm-body"></p>
+    <div class="confirm-actions">
+      <button class="btn" type="button" id="confirm-go"></button>
+      <button class="btn ghost" type="button" id="confirm-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Register panel toggle (+ deep link #register from other pages)
+  var panel = document.getElementById('reg-panel');
+  function openPanel(){ panel.classList.add('show'); panel.scrollIntoView({behavior:'smooth'}); }
+  document.getElementById('toggle-reg').addEventListener('click', openPanel);
+  document.getElementById('cancel-reg').addEventListener('click', function(){ panel.classList.remove('show'); });
+  if(location.hash === '#register') openPanel();
+
+  // Demo submit → confirmation mockup. Replace with real POST.
+  document.getElementById('lead-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var req = ['LeadName','LeadMobile','LeadEmail','LeadPassport','LeadProject'];
+    var firstInvalid = null;
+    req.forEach(function(id){
+      var el = document.getElementById(id);
+      var empty = !el.value.trim();
+      el.style.borderBottomColor = empty ? 'var(--rak-terracotta)' : '';
+      if(empty && !firstInvalid) firstInvalid = el;
+    });
+    var msg = document.getElementById('lead-msg');
+    if(firstInvalid){
+      msg.classList.add('show');
+      firstInvalid.focus();
+      firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+    } else {
+      msg.classList.remove('show');
+      document.getElementById('lead-form').style.display = 'none';
+      document.getElementById('lead-ok').classList.add('show');
+      panel.scrollIntoView({behavior:'smooth'});
+    }
+  });
+  document.getElementById('LeadPassFile').addEventListener('change', function(){
+    document.getElementById('fn-pass').textContent = this.files.length ? this.files[0].name : 'No file selected';
+  });
+  function resetLeadForm(){
+    document.getElementById('lead-form').reset();
+    document.getElementById('fn-pass').textContent = 'No file selected';
+    document.getElementById('lead-form').style.display = '';
+    document.getElementById('lead-ok').classList.remove('show');
+  }
+  document.getElementById('lead-another').addEventListener('click', resetLeadForm);
+  document.getElementById('lead-close').addEventListener('click', function(){
+    resetLeadForm();
+    panel.classList.remove('show');
+  });
+
+  // Next-action confirmations per pipeline stage (mockup; wire to your CRM)
+  var confirmCfg = {
+    contacted: {
+      title:'Mark as contacted',
+      body:'Logs your first contact with this client and moves the lead to “Contacted”. Keeping activity up to date protects your lead through its 60-day window.',
+      cta:'Mark contacted',
+      done:'Done — the lead is now marked Contacted. Next step: book a site visit.'
+    },
+    visit: {
+      title:'Book a site visit',
+      body:'Sends your client an invitation for the Mina sales centre (Sun–Thu, 9am–6pm or Friday open house, 10am–6pm) and notifies the sales team to prepare the units of interest.',
+      cta:'Send invitation',
+      done:'Invitation sent — you’ll be notified once your client confirms a slot.'
+    },
+    outcome: {
+      title:'Record site-visit outcome',
+      body:'Capture how the visit went. Positive outcomes move the lead to “Negotiation”, where you can generate quotations and reserve a unit before the protection window closes.',
+      cta:'Move to negotiation',
+      done:'Moved to Negotiation. Next step: agree the unit and payment plan, then reserve it from the Bookings page.'
+    },
+    reopen: {
+      title:'Re-open this lead?',
+      body:'Returns the lead to “Contacted” so you can pick the conversation back up. Re-opened leads pass a fresh duplicate check, and protection resumes only if the original 60-day window hasn’t lapsed.',
+      cta:'Re-open lead',
+      done:'Lead re-opened and back in your pipeline as Contacted.'
+    }
+  };
+  var cOverlay = document.getElementById('confirm-overlay');
+  function openConfirm(type){
+    var c = confirmCfg[type];
+    document.getElementById('confirm-title').textContent = c.title;
+    document.getElementById('confirm-body').textContent = c.body;
+    var go = document.getElementById('confirm-go');
+    var cancel = document.getElementById('confirm-cancel');
+    go.textContent = c.cta;
+    go.style.display = '';
+    cancel.textContent = 'Cancel';
+    go.onclick = function(){
+      document.getElementById('confirm-body').textContent = c.done;
+      go.style.display = 'none';
+      cancel.textContent = 'Done';
+    };
+    cOverlay.classList.add('show');
+  }
+  document.getElementById('confirm-cancel').addEventListener('click', function(){ cOverlay.classList.remove('show'); });
+  cOverlay.addEventListener('click', function(e){ if(e.target === cOverlay) cOverlay.classList.remove('show'); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cOverlay.classList.remove('show'); });
+
+  // Filters + search
+  var active = 'all';
+  function apply(){
+    var q = document.getElementById('q').value.trim().toLowerCase();
+    var visible = 0;
+    document.querySelectorAll('#rows tr:not(#ld-empty)').forEach(function(r){
+      var okS = active === 'all' || r.getAttribute('data-s') === active;
+      var okQ = !q || r.getAttribute('data-t').indexOf(q) !== -1;
+      var show = okS && okQ;
+      r.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    document.getElementById('ld-empty').style.display = visible ? 'none' : '';
+  }
+  document.querySelectorAll('.filters .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.filters .chip').forEach(function(x){x.classList.remove('active')});
+      c.classList.add('active'); active = c.getAttribute('data-f'); apply();
+    });
+  });
+  document.getElementById('q').addEventListener('input', apply);
+
+  // Mobile menu
+  var burger = document.getElementById('burger'), pnav = document.getElementById('portal-nav');
+  burger.addEventListener('click', function(){
+    var open = pnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+</script>
+</body>
+</html>

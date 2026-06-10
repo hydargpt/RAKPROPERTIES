@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Broker Portal — Sign In | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / LOGIN
+  Brand-aligned rebuild matching rakproperties.ae
+  ------------------------------------------------------------
+  DEVELOPER NOTES
+  1. Form posts to "#" — wire `action` to your existing auth
+     endpoint. Input names kept as UserName / Password to match
+     the current backend validation messages.
+  2. Fonts are hotlinked from www.rakproperties.ae. If CORS
+     blocks them on this subdomain, copy the four .woff2/.woff
+     files into /fonts/ on the portal and update the paths in
+     the @font-face rules below. Fallbacks are safe either way.
+  3. Logo + hero image are hotlinked from the main site CDN.
+  4. Error banner: add class "is-visible" to #form-error from
+     your server-side response (replaces "Wrong username or
+     password" raw text).
+  ============================================================
+-->
+<style>
+  /* ---------- Brand tokens (from rakproperties.ae theme) ---------- */
+  :root{
+    --rak-navy:#051c2c;        /* primary */
+    --rak-terracotta:#af5f46;  /* accent */
+    --rak-powder:#bfd2e4;      /* light blue */
+    --rak-sage:#bec8be;        /* grey-green */
+    --rak-mist:#f2f6fa;        /* light background */
+    --rak-white:#ffffff;
+    --rak-navy-20:rgba(5,28,44,.2);
+    --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-white);font-size:15px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+
+  /* ---------- Layout: split screen ---------- */
+  .login-wrap{display:flex;min-height:100vh;min-height:100dvh} /* dvh = correct height on mobile browsers */
+  .panel-form{flex:0 0 46%;display:flex;flex-direction:column;justify-content:center;padding:48px 8%;position:relative}
+  .panel-visual{flex:1;position:relative;background:var(--rak-navy);overflow:hidden}
+  .panel-visual img.hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+  .panel-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,rgba(5,28,44,.92) 0%,rgba(5,28,44,.35) 55%,rgba(5,28,44,.15) 100%)}
+  .visual-copy{position:absolute;left:60px;bottom:64px;right:60px;z-index:2;color:var(--rak-white)}
+  .visual-copy .eyebrow{color:var(--rak-powder)}
+  .visual-copy h2{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1.1em;text-transform:none;margin:14px 0 12px}
+  .visual-copy p{color:var(--rak-powder);max-width:420px;font-size:14px}
+
+  /* ---------- Type ---------- */
+  .eyebrow{font-family:var(--font-medium);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:42px;line-height:1.1em;text-transform:capitalize;margin:14px 0 10px}
+  .lead{color:var(--rak-navy-60);font-size:15px;margin-bottom:36px}
+
+  .logo{margin-bottom:48px}
+  .logo img{height:52px;width:auto;display:block} /* RAK emblem */
+
+  /* ---------- Form ---------- */
+  label{display:block;font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  .field{margin-bottom:22px}
+  .control{position:relative}
+  input[type=text],input[type=password]{
+    width:100%;height:52px;padding:0 18px;font-family:var(--font-body);font-size:15px;
+    color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);
+    border-radius:0;outline:none;transition:border-color .2s ease,background .2s ease;
+  }
+  input::placeholder{color:var(--rak-navy-60)}
+  input:focus{border-bottom-color:var(--rak-terracotta);background:#eef3f8}
+  .control .toggle-pass{
+    position:absolute;right:0;top:0;height:52px;width:52px;border:none;background:transparent;cursor:pointer;
+    font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--rak-navy-60);
+  }
+  .control .toggle-pass:hover{color:var(--rak-terracotta)}
+  .field-msg{display:none;font-size:12px;color:var(--rak-terracotta);margin-top:6px}
+  .field.has-error .field-msg{display:block}
+  .field.has-error input{border-bottom-color:var(--rak-terracotta)}
+
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin:4px 0 28px;flex-wrap:wrap;gap:10px}
+  .remember{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--rak-navy-60);cursor:pointer}
+  .remember input{accent-color:var(--rak-navy);width:15px;height:15px}
+  a{color:var(--rak-navy);text-decoration:none}
+  .link-soft{font-size:13px;border-bottom:1px solid var(--rak-powder);padding-bottom:1px;transition:border-color .2s}
+  .link-soft:hover{border-bottom-color:var(--rak-terracotta);color:var(--rak-terracotta)}
+
+  /* ---------- Buttons (site pattern: pill, uppercase, navy) ---------- */
+  .btn{
+    display:inline-block;width:100%;padding:0 25px;text-align:center;background-color:var(--rak-navy);color:var(--rak-white);
+    text-decoration:none;font-size:12px;text-transform:uppercase;min-width:140px;height:48px;line-height:48px;
+    border-radius:50px;border:2px solid var(--rak-navy);font-family:var(--font-medium);letter-spacing:1.5px;cursor:pointer;
+    transition:background .25s ease,color .25s ease;
+  }
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+
+  /* ---------- Forgot password ---------- */
+  .forgot-box{display:none;background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);padding:16px;margin-bottom:24px}
+  .forgot-box.show{display:block}
+  .forgot-box p{font-size:13px;color:var(--rak-navy-60);margin-bottom:10px}
+  .forgot-row{display:flex;gap:10px}
+  .forgot-row input{flex:1;height:44px}
+  .btn-small{flex:none;padding:0 20px;height:44px;border-radius:50px;border:2px solid var(--rak-navy);background:var(--rak-navy);color:var(--rak-white);font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s}
+  .btn-small:hover{background:transparent;color:var(--rak-navy)}
+  .forgot-ok{display:none;font-family:var(--font-medium);color:#2e5238 !important;margin-top:10px}
+  .forgot-ok.show{display:block}
+
+  /* ---------- Error banner ---------- */
+  .form-error{
+    display:none;align-items:center;gap:10px;background:#faf1ee;border-left:3px solid var(--rak-terracotta);
+    color:var(--rak-navy);font-size:13px;padding:12px 16px;margin-bottom:24px;
+  }
+  .form-error.is-visible{display:flex}
+
+  /* ---------- Become a broker ---------- */
+  .divider{display:flex;align-items:center;gap:16px;margin:40px 0 24px;color:var(--rak-navy-60);font-family:var(--font-medium);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--rak-navy-20)}
+  .join-copy{font-size:13px;color:var(--rak-navy-60);margin-bottom:18px}
+  .reg-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .reg-card{
+    display:block;padding:18px 18px 16px;background:var(--rak-white);border:1px solid var(--rak-navy-20);
+    transition:border-color .2s ease,background .2s ease;
+  }
+  .reg-card:hover{border-color:var(--rak-terracotta);background:var(--rak-mist)}
+  .reg-card .t{font-family:var(--font-medium);font-size:13px;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px}
+  .reg-card .d{font-size:12px;color:var(--rak-navy-60);line-height:1.45em;display:block}
+  .reg-card .go{font-family:var(--font-medium);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--rak-terracotta);display:inline-block;margin-top:10px}
+
+  .page-foot{margin-top:48px;font-size:11px;color:var(--rak-navy-60);display:flex;gap:18px;flex-wrap:wrap}
+  .page-foot a{color:var(--rak-navy-60)}
+  .page-foot a:hover{color:var(--rak-terracotta)}
+
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1100px){.panel-form{flex-basis:54%}}
+  @media (max-width:860px){
+    .panel-visual{display:none}
+    .panel-form{flex-basis:100%;padding:40px 7%}
+    h1{font-size:34px}
+  }
+  @media (max-width:480px){
+    .reg-options{grid-template-columns:1fr}
+    .logo img{height:42px}
+    input[type=text],input[type=password]{font-size:16px} /* prevents iOS zoom-on-focus */
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+
+  <!-- ============ LEFT: FORM ============ -->
+  <main class="panel-form">
+    <div class="logo">
+      <a href="https://www.rakproperties.ae/" aria-label="RAK Properties">
+        <img src="./assets/img/rak_logo.svg" alt="RAK Properties" onerror="this.src='https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg';this.onerror=null;">
+      </a>
+    </div>
+
+    <p class="eyebrow">Broker Portal</p>
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to manage your portfolio, inventory and leads with RAK Properties.</p>
+
+    <!-- Server-side: toggle .is-visible on failed auth -->
+    <div class="form-error" id="form-error" role="alert">
+      <span>Incorrect username or password. Please try again or reset your password.</span>
+    </div>
+
+    <form id="login-form" action="#" method="post" novalidate>
+      <div class="field" id="f-user">
+        <label for="UserName">Username</label>
+        <div class="control">
+          <input type="text" id="UserName" name="UserName" placeholder="Enter your username" autocomplete="username" aria-describedby="msg-user">
+        </div>
+        <p class="field-msg" id="msg-user">Please enter your username.</p>
+      </div>
+
+      <div class="field" id="f-pass">
+        <label for="Password">Password</label>
+        <div class="control">
+          <input type="password" id="Password" name="Password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="msg-pass">
+          <button type="button" class="toggle-pass" id="toggle-pass" aria-label="Show password">Show</button>
+        </div>
+        <p class="field-msg" id="msg-pass">Please enter your password.</p>
+      </div>
+
+      <div class="row-between">
+        <label class="remember"><input type="checkbox" name="RememberMe"> Keep me signed in</label>
+        <a class="link-soft" href="#" id="forgot-link">Forgot password?</a>
+      </div>
+
+      <!-- Forgot password (mockup — wire to your reset endpoint) -->
+      <div class="forgot-box" id="forgot-box">
+        <p>Enter your username or registered email and we’ll send you a reset link.</p>
+        <div class="forgot-row">
+          <input type="text" id="ForgotId" placeholder="Username or email" aria-label="Username or email">
+          <button type="button" class="btn-small" id="forgot-send">Send link</button>
+        </div>
+        <p class="forgot-ok" id="forgot-ok">✓ If the account exists, a reset link is on its way to the registered email.</p>
+      </div>
+
+      <button type="submit" class="btn">Sign in</button>
+    </form>
+
+    <!-- ============ BECOME A BROKER ============ -->
+    <div class="divider">New to RAK Properties?</div>
+    <p class="join-copy">Become a RAK Properties broker — join our network and manage your clients’ portfolio with us through a dedicated portal. Pick your registration option and our team will get back to you.</p>
+
+    <div class="reg-options">
+      <a class="reg-card" href="broker-registration.html?type=freelancer">
+        <span class="t">Freelancer</span>
+        <span class="d">Independent agents registering with a personal profile.</span>
+        <span class="go">Register &rarr;</span>
+      </a>
+      <a class="reg-card" href="broker-registration.html?type=agency">
+        <span class="t">Licensed Agency</span>
+        <span class="d">Agents holding a valid trade license for brokerage.</span>
+        <span class="go">Register &rarr;</span>
+      </a>
+    </div>
+
+    <div class="page-foot">
+      <span>&reg; RAK Properties 2026 — All Rights Reserved</span>
+      <a href="https://www.rakproperties.ae/our-properties/">Our properties</a>
+      <a href="https://www.rakproperties.ae/contact">Contact us</a>
+    </div>
+  </main>
+
+  <!-- ============ RIGHT: BRAND VISUAL ============ -->
+  <aside class="panel-visual" aria-hidden="true">
+    <img class="hero" src="https://www.rakproperties.ae/wp-content/uploads/2024/02/investment-opp2.jpg" alt="">
+    <div class="visual-copy">
+      <p class="eyebrow">Leading Community Developer in Ras Al Khaimah</p>
+      <h2>Enhancing lives and places</h2>
+      <p>Partner with us to offer your clients waterfront communities across Mina, Raha Island and Marjan.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  // Show / hide password
+  var pass = document.getElementById('Password');
+  var toggle = document.getElementById('toggle-pass');
+  toggle.addEventListener('click', function(){
+    var show = pass.type === 'password';
+    pass.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  // Client-side validation (replaces "** Missing UserName / ** Missing Password")
+  document.getElementById('login-form').addEventListener('submit', function(e){
+    var ok = true;
+    [['UserName','f-user'],['Password','f-pass']].forEach(function(pair){
+      var input = document.getElementById(pair[0]);
+      var field = document.getElementById(pair[1]);
+      if(!input.value.trim()){ field.classList.add('has-error'); ok = false; }
+      else field.classList.remove('has-error');
+    });
+    e.preventDefault(); // DEMO: replace with your auth POST
+    if(ok){
+      try{ localStorage.setItem('brokerFirstName', document.getElementById('UserName').value.trim().split(/[\s@.]/)[0]); }catch(err){}
+      window.location.href = 'broker-dashboard.html';
+    }
+  });
+
+  // Forgot password (mockup)
+  var forgotBox = document.getElementById('forgot-box');
+  document.getElementById('forgot-link').addEventListener('click', function(e){
+    e.preventDefault();
+    forgotBox.classList.toggle('show');
+    if(forgotBox.classList.contains('show')) document.getElementById('ForgotId').focus();
+  });
+  document.getElementById('forgot-send').addEventListener('click', function(){
+    if(document.getElementById('ForgotId').value.trim()) document.getElementById('forgot-ok').classList.add('show');
+  });
+</script>
+</body>
+</html>

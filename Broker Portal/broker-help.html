@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Help &amp; FAQ — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="./assets/img/rak_logo.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / HELP & FAQ
+  ------------------------------------------------------------
+  DEVELOPER NOTES
+  1. Accordions are native <details>/<summary> — accessible,
+     no JS required to open/close.
+  2. The search box filters questions live (matches question
+     and answer text).
+  3. Policy figures (protection days, fees, payout dates) are
+     marked DATA — keep in sync with your actual policies.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c; --rak-terracotta:#af5f46; --rak-powder:#bfd2e4; --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa; --rak-white:#fff;
+    --rak-navy-10:rgba(5,28,44,.08); --rak-navy-20:rgba(5,28,44,.2); --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+
+  /* ---------- Top navigation (shared) ---------- */
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto;display:block}
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:880px;margin:0 auto;padding:40px 24px 80px}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .lead{color:var(--rak-navy-60);max-width:620px;margin-top:8px}
+
+  /* ---------- Quick start ---------- */
+  .quickstart{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0 34px}
+  .qs{background:var(--rak-white);border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-powder);padding:18px}
+  .qs:nth-child(2){border-top-color:var(--rak-sage)}
+  .qs:nth-child(3){border-top-color:var(--rak-terracotta)}
+  .qs:nth-child(4){border-top-color:var(--rak-navy)}
+  .qs .n{font-family:var(--font-display);font-size:24px;color:var(--rak-terracotta)}
+  .qs .t{font-family:var(--font-medium);font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin:6px 0 4px}
+  .qs p{font-size:12px;color:var(--rak-navy-60);line-height:1.5em}
+  .qs a{color:var(--rak-terracotta);font-family:var(--font-medium)}
+
+  /* ---------- Search ---------- */
+  .faq-search{display:flex;gap:10px;margin-bottom:30px}
+  .faq-search input{flex:1;height:50px;padding:0 18px;font-family:var(--font-body);font-size:15px;color:var(--rak-navy);background:var(--rak-white);border:1px solid var(--rak-navy-10);border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  .faq-search input:focus{border-bottom-color:var(--rak-terracotta)}
+
+  /* ---------- FAQ sections ---------- */
+  .faq-section{margin-bottom:30px}
+  .faq-section h2{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;color:var(--rak-navy)}
+  details{background:var(--rak-white);border:1px solid var(--rak-navy-10);margin-bottom:8px}
+  details[open]{border-left:3px solid var(--rak-terracotta)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;font-family:var(--font-medium);font-size:14px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";flex:none;font-family:var(--font-display);font-size:20px;color:var(--rak-terracotta);transition:transform .2s ease}
+  details[open] summary::after{content:"–"}
+  summary:hover{color:var(--rak-terracotta)}
+  .answer{padding:0 20px 18px;color:var(--rak-navy-60);font-size:13.5px;line-height:1.65em}
+  .answer b{font-family:var(--font-medium);font-weight:normal;color:var(--rak-navy)}
+  .answer a{color:var(--rak-terracotta);border-bottom:1px solid var(--rak-powder)}
+  .answer a:hover{border-color:var(--rak-terracotta)}
+  .answer ol,.answer ul{margin:8px 0 0 18px}
+  .answer li{margin-bottom:6px}
+  .no-results{display:none;text-align:center;color:var(--rak-navy-60);padding:40px 0}
+  .no-results.show{display:block}
+
+  /* ---------- Support card ---------- */
+  .support{background:var(--rak-navy);color:var(--rak-white);padding:32px;margin-top:36px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .support .eyebrow{color:var(--rak-powder)}
+  .support h3{font-family:var(--font-display);font-weight:400;font-size:24px;margin:8px 0 6px}
+  .support p{font-size:13px;color:var(--rak-powder)}
+  .btn{display:inline-block;padding:0 25px;text-align:center;background:var(--rak-white);color:var(--rak-navy);font-size:11px;text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-white);font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
+  .btn:hover{background:transparent;color:var(--rak-white)}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  @media (max-width:1024px){
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .quickstart{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:600px){
+    h1{font-size:28px}
+    .quickstart{grid-template-columns:1fr}
+    .faq-search input{font-size:16px} /* prevents iOS zoom-on-focus */
+    .brand img{height:28px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="broker-dashboard.html" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="broker-dashboard.html">Dashboard</a>
+      <a href="broker-projects.html">Projects &amp; resources</a>
+      <a href="broker-leads.html">My leads</a>
+      <a href="broker-bookings.html">Bookings</a>
+      <a href="broker-commissions.html">Commissions</a>
+      <a href="#" class="active" aria-current="page">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button>
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <p class="eyebrow">Broker Portal</p>
+  <h1>Help &amp; FAQ</h1>
+  <p class="lead">Everything you need to know about working with RAK Properties — from your first lead to your commission payout.</p>
+
+  <!-- ============ QUICK START ============ -->
+  <div class="quickstart" aria-label="Quick start">
+    <div class="qs"><p class="n">1</p><p class="t">Register your lead</p><p>Protect your client for 60 days — <a href="broker-leads.html#register">register a lead</a> before anything else.</p></div>
+    <div class="qs"><p class="n">2</p><p class="t">Share the project</p><p>Brochures, floor plans and live availability in <a href="broker-projects.html">Projects &amp; resources</a>.</p></div>
+    <div class="qs"><p class="n">3</p><p class="t">Reserve the unit</p><p>Hold, take the EOI and <a href="broker-bookings.html#new">create the reservation</a> — within 20 minutes.</p></div>
+    <div class="qs"><p class="n">4</p><p class="t">Get paid</p><p>Track milestones and invoices under <a href="broker-commissions.html">Commissions</a>. Payouts run on the 25th.</p></div>
+  </div>
+
+  <!-- ============ SEARCH ============ -->
+  <div class="faq-search">
+    <input type="search" id="faq-q" placeholder="Search the FAQ — e.g. “lead protection”, “payment plan”, “invoice”…" aria-label="Search the FAQ">
+  </div>
+
+  <!-- ============ GETTING STARTED ============ -->
+  <section class="faq-section">
+    <h2>Getting started</h2>
+    <details>
+      <summary>How do I get access to the portal?</summary>
+      <div class="answer"><a href="broker-registration.html">Register</a> as a freelancer or a licensed agency. Our team verifies your documents (usually within 2 working days), sends the agency agreement for electronic signature, and emails your credentials once it’s countersigned.</div>
+    </details>
+    <details>
+      <summary>What documents do I need to register?</summary>
+      <div class="answer"><b>Freelancers:</b> Emirates ID or passport, and your broker permit / RERA card if you hold one. <b>Agencies:</b> trade licence copy, licence number and the authorised signatory’s details. Files upload as PDF or image, up to 5&nbsp;MB.</div>
+    </details>
+    <details>
+      <summary>I forgot my password — what do I do?</summary>
+      <div class="answer">On the <a href="broker-login.html">sign-in page</a>, choose <b>Forgot password?</b>, enter your username or registered email, and a reset link is sent to you.</div>
+    </details>
+    <details>
+      <summary>My trade licence is expiring — does it affect my account?</summary>
+      <div class="answer">Yes — an expired licence pauses new reservations until it’s renewed. You’ll see an alert in your profile ahead of the expiry date; send the renewed licence to broker relations to keep everything active. <!-- DATA: confirm policy --></div>
+    </details>
+  </section>
+
+  <!-- ============ PROJECTS & RESOURCES ============ -->
+  <section class="faq-section">
+    <h2>Projects &amp; resources</h2>
+    <details>
+      <summary>Where do I find brochures, factsheets and floor plans?</summary>
+      <div class="answer">Open any project in <a href="broker-projects.html">Projects &amp; resources</a> — its <b>marketing toolkit</b> sits beside the overview with brochures, factsheets, floor plans and image packs. If an asset shows <b>Request</b>, it hasn’t been attached yet — broker relations can share it directly.</div>
+    </details>
+    <details>
+      <summary>How current is the availability shown?</summary>
+      <div class="answer">Unit availability is live from our inventory. You can filter within a project by unit number, bedrooms, size and price — and reserve directly from any available unit.</div>
+    </details>
+    <details>
+      <summary>How do I follow construction progress?</summary>
+      <div class="answer">Each project page includes <b>construction updates</b> — monthly progress by discipline (enabling, structure, finishes, MEP, external) with an overall figure and a video walkthrough, mirroring the public site.</div>
+    </details>
+    <details>
+      <summary>What are the two masterplans?</summary>
+      <div class="answer"><b>Mina</b> — the urban island destination across Downtown Mina, Raha Island and Hayat Island. <b>The Strand</b> — the new people-first community in the Marjan Beach District, opening with Lunara. Menus across the portal group projects under these two masterplans.</div>
+    </details>
+  </section>
+
+  <!-- ============ LEADS ============ -->
+  <section class="faq-section">
+    <h2>Leads</h2>
+    <details>
+      <summary>How do I register a lead?</summary>
+      <div class="answer">Go to <a href="broker-leads.html#register">My leads → Register a lead</a> and enter your client’s details as they appear on their Emirates ID or passport, attach the passport copy (max 4&nbsp;MB) and submit. You’ll receive a Lead ID immediately and confirmation within one working day.</div>
+    </details>
+    <details>
+      <summary>How long is my lead protected?</summary>
+      <div class="answer"><b>60 days from approval.</b> Protection follows the first valid registration — duplicates are resolved in favour of the earlier record, and you’re notified either way. Keeping activity up to date (visits, outcomes) protects your claim. <!-- DATA: confirm policy --></div>
+    </details>
+    <details>
+      <summary>What do the lead statuses mean?</summary>
+      <div class="answer"><b>New</b> — registered, not yet contacted. <b>Contacted</b> — first conversation logged; next, book a site visit. <b>Site visit</b> — appointment booked at the sales centre. <b>Negotiation</b> — actively discussing a unit; you can generate quotations and reserve. <b>Won</b> — converted to a booking. <b>Lost</b> — closed; can be re-opened while the protection window allows.</div>
+    </details>
+    <details>
+      <summary>How do site visits work?</summary>
+      <div class="answer">From a contacted lead, choose <b>Book site visit</b> — your client receives an invitation for the Mina sales centre (Sun–Thu 9am–6pm, Friday open house 10am–6pm) and the sales team prepares the units of interest.</div>
+    </details>
+  </section>
+
+  <!-- ============ RESERVATIONS & BOOKINGS ============ -->
+  <section class="faq-section">
+    <h2>Reservations &amp; bookings</h2>
+    <details>
+      <summary>How do I reserve a unit?</summary>
+      <div class="answer">From any available unit choose <b>Reserve</b>, or go to <a href="broker-bookings.html#new">Bookings → New reservation</a>. Select the project, unit, your registered lead and the payment plan, upload the client’s ID, and place the reservation.
+        <ul>
+          <li>Complete the reservation, including payment, within <b>20 minutes</b> — one 20-minute postponement is allowed.</li>
+          <li>A land registration fee of <b>AED 3,000</b> applies at reservation. <!-- DATA --></li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>What’s the difference between a hold and an EOI?</summary>
+      <div class="answer">A <b>hold</b> keeps the unit for your client for <b>48 hours</b> with no payment. An <b>EOI of AED 50,000</b> secures it beyond the hold while the down payment is collected. If a hold lapses, the unit returns to open inventory — you can join the waitlist for held units.</div>
+    </details>
+    <details>
+      <summary>Which payment plans are available?</summary>
+      <div class="answer">Plans vary by project and unit — typically <b>Standard 50/50</b>, <b>40/60</b>, and post-handover options (<b>60/40</b>, <b>50/50 PHPP</b>). The reservation screen shows the full instalment schedule, and you can generate a client quotation before reserving.</div>
+    </details>
+    <details>
+      <summary>Can I add a joint buyer?</summary>
+      <div class="answer">Yes — tick <b>Add a joint buyer</b> in the reservation form and enter their name, passport number and mobile. Both buyers appear on the SPA.</div>
+    </details>
+    <details>
+      <summary>What do the booking statuses mean?</summary>
+      <div class="answer"><b>On hold</b> — 48-hour hold, no payment yet. <b>EOI paid</b> — secured while the down payment is collected. <b>Reserved</b> — down payment received, SPA in preparation. <b>SPA signed</b> — milestone payments under way. <b>Completed</b> — fully paid and handed over. Open <b>View details</b> on any booking for its timeline and next step.</div>
+    </details>
+  </section>
+
+  <!-- ============ COMMISSIONS ============ -->
+  <section class="faq-section">
+    <h2>Commissions</h2>
+    <details>
+      <summary>When do I get paid?</summary>
+      <div class="answer">Commission releases milestone by milestone: once the linked client payment is received and your tax invoice is approved, the amount joins the next monthly payout run on the <b>25th</b>. Submit invoices at least 5 working days before the run. <!-- DATA --></div>
+    </details>
+    <details>
+      <summary>What are the commission rates?</summary>
+      <div class="answer">Standard <b>2%</b> of net sale value, with <b>2.5%</b> on selected launches as announced per campaign. The rate is confirmed in writing at booking and shown on each commission line. <!-- DATA --></div>
+    </details>
+    <details>
+      <summary>How do I submit my invoice?</summary>
+      <div class="answer">When a commission line shows <b>Approved</b>, choose <b>Submit invoice</b>, enter the invoice number and upload the PDF. Quote your TRN and the booking reference on the invoice.</div>
+    </details>
+    <details>
+      <summary>Where are my statements and receipts?</summary>
+      <div class="answer"><b>Download statement</b> on the <a href="broker-commissions.html">Commissions page</a> gives you a print-ready statement of all lines; every paid line has a <b>Receipt</b> with the payment reference. The full commission policy and agency agreement are linked under “How payouts work”.</div>
+    </details>
+  </section>
+
+  <p class="no-results" id="no-results">No answers match your search — try different words, or call us on toll free 800 4020.</p>
+
+  <!-- ============ SUPPORT ============ -->
+  <section class="support">
+    <div>
+      <p class="eyebrow">Still need a hand?</p>
+      <h3>Broker relations team</h3>
+      <p>Toll free 800 4020 · Sun–Thu, 9am–6pm GST<br>Sales Pavilion, Gate No.1, Mina, Ras Al Khaimah · Dubai office, Bay Square Building 8, Business Bay</p>
+    </div>
+    <a class="btn" href="https://www.rakproperties.ae/contact" target="_blank" rel="noopener">Contact us</a>
+  </section>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved &middot; <a href="https://www.rakproperties.ae/disclaimer/" style="color:inherit">Disclaimer</a></footer>
+
+<script>
+  // Live FAQ search — filters questions and answers
+  var q = document.getElementById('faq-q');
+  q.addEventListener('input', function(){
+    var term = q.value.trim().toLowerCase();
+    var any = false;
+    document.querySelectorAll('.faq-section').forEach(function(sec){
+      var visible = 0;
+      sec.querySelectorAll('details').forEach(function(d){
+        var hit = !term || d.textContent.toLowerCase().indexOf(term) !== -1;
+        d.style.display = hit ? '' : 'none';
+        if(hit) visible++;
+        if(term && hit) d.open = true;
+        if(!term) d.open = false;
+      });
+      sec.style.display = visible ? '' : 'none';
+      if(visible) any = true;
+    });
+    document.getElementById('no-results').classList.toggle('show', !any);
+  });
+
+  // Mobile menu
+  var burger = document.getElementById('burger'), pnav = document.getElementById('portal-nav');
+  burger.addEventListener('click', function(){
+    var open = pnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+</script>
+</body>
+</html>

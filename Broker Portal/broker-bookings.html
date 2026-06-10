@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Bookings — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / BOOKINGS
+  DEVELOPER NOTES
+  1. Sample rows marked <!- - DATA - ->; bind to your API.
+  2. Booking lifecycle used here: Unit hold (48h) → EOI paid →
+     Reserved (down payment) → SPA signed → Completed.
+     Rename stages to match your process.
+  3. Payment progress bar = % of milestone payments received.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c; --rak-terracotta:#af5f46; --rak-powder:#bfd2e4; --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa; --rak-white:#fff;
+    --rak-navy-10:rgba(5,28,44,.08); --rak-navy-20:rgba(5,28,44,.2); --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto;display:block} /* RAK emblem — sized to sit lightly in the bar */
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+
+  .btn{display:inline-block;padding:0 25px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:11px;text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-navy);font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+  .btn.ghost{background:transparent;color:var(--rak-navy)}
+  .btn.ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+
+  /* ---------- Reservation creation (from portal flow) ---------- */
+  .res-panel{display:none;background:var(--rak-white);border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-terracotta);padding:30px;margin-bottom:26px}
+  .res-panel.show{display:block}
+  .res-panel h2{font-family:var(--font-display);font-weight:400;font-size:24px;margin-bottom:4px}
+  .res-panel .note{font-size:12px;color:var(--rak-navy-60);margin-bottom:22px}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+  label{display:block;font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+  input[type=text],select,textarea{width:100%;height:46px;padding:0 14px;font-family:var(--font-body);font-size:14px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  textarea{height:auto;min-height:70px;padding:12px 14px;resize:vertical}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23051c2c' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+  input:focus,select:focus,textarea:focus{border-bottom-color:var(--rak-terracotta)}
+  .span-3{grid-column:1/-1}
+  .res-actions{display:flex;gap:12px;margin-top:22px;align-items:center;flex-wrap:wrap}
+  .form-msg{display:none;font-size:13px;color:var(--rak-terracotta);font-family:var(--font-medium)}
+  .form-msg.show{display:inline}
+  .upload{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--rak-mist);border:1px dashed var(--rak-navy-20);padding:9px 14px}
+  .upload .file-name{font-size:13px;font-family:var(--font-medium)}
+  .upload input{display:none}
+  .btn-ghost-sm{display:inline-block;padding:0 18px;height:32px;line-height:29px;border-radius:50px;border:2px solid var(--rak-navy);background:transparent;color:var(--rak-navy);font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .btn-ghost-sm:hover{background:var(--rak-navy);color:var(--rak-white)}
+  .res-ok{display:none;border-top:3px solid var(--rak-terracotta);padding-top:20px}
+  .res-ok.show{display:block}
+  .res-ok h3{font-family:var(--font-display);font-weight:400;font-size:24px;margin:6px 0 10px}
+  .res-ok .ref{font-size:14px;margin-bottom:8px}
+  .res-ok .ref b{font-family:var(--font-medium);font-weight:normal;letter-spacing:.5px}
+  .res-ok .copy{font-size:13px;color:var(--rak-navy-60);max-width:600px}
+  .hidden{display:none !important}
+
+  /* ---------- Booking detail rows (next-step clarity) ---------- */
+  .detail-row{display:none;background:var(--rak-mist)}
+  .detail-row.open{display:table-row}
+  .detail-row td{padding:16px 24px}
+  .timeline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .step{font-family:var(--font-medium);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:50px;border:1px solid var(--rak-navy-20);color:var(--rak-navy-60);background:var(--rak-white)}
+  .step.done{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+  .step.now{background:var(--rak-terracotta);border-color:var(--rak-terracotta);color:var(--rak-white)}
+  .next-step{font-size:13px;color:var(--rak-navy-60);margin-bottom:10px}
+  .next-step b{font-family:var(--font-medium);font-weight:normal;color:var(--rak-navy)}
+  .d-actions{display:flex;gap:18px;flex-wrap:wrap}
+
+  /* ---------- Confirmation dialog (explicit consequences) ---------- */
+  .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(5,28,44,.55);z-index:50;padding:24px;overflow:auto}
+  .confirm-overlay.show{display:flex;align-items:center;justify-content:center}
+  .confirm{max-width:460px;width:100%;background:var(--rak-white);padding:30px;border-top:3px solid var(--rak-terracotta)}
+  .confirm h3{font-family:var(--font-display);font-weight:400;font-size:22px;margin-bottom:10px}
+  .confirm p{font-size:13px;color:var(--rak-navy-60);line-height:1.6em}
+  .confirm-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:var(--rak-navy);color:var(--rak-white);font-family:var(--font-medium);font-size:12px;letter-spacing:.4px;padding:14px 24px;border-radius:50px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:60;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Hold alert */
+  .hold-alert{display:flex;align-items:center;gap:14px;background:var(--rak-white);border:1px solid var(--rak-navy-10);border-left:3px solid var(--rak-terracotta);padding:16px 20px;margin-bottom:26px;flex-wrap:wrap}
+  .hold-alert .t{font-family:var(--font-medium);font-size:13px}
+  .hold-alert .s{font-size:12px;color:var(--rak-navy-60)}
+  .hold-alert .countdown{margin-left:auto;font-family:var(--font-display);font-size:22px;color:var(--rak-terracotta);white-space:nowrap}
+  .hold-alert .act{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy);border-bottom:1px solid var(--rak-powder);white-space:nowrap}
+  .hold-alert .act:hover{color:var(--rak-terracotta);border-color:var(--rak-terracotta)}
+
+  /* Summary strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+  .kpi{background:var(--rak-white);padding:20px 22px;border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-powder)}
+  .kpi:nth-child(2){border-top-color:var(--rak-sage)}
+  .kpi:nth-child(3){border-top-color:var(--rak-terracotta)}
+  .kpi:nth-child(4){border-top-color:var(--rak-navy)}
+  .kpi .label{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .kpi .value{font-family:var(--font-display);font-size:28px;margin-top:6px}
+
+  .card{background:var(--rak-white);border:1px solid var(--rak-navy-10)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--rak-navy-10);flex-wrap:wrap}
+  .card-head h2{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:50px;border:1px solid var(--rak-navy-20);background:transparent;color:var(--rak-navy-60);cursor:pointer;transition:all .2s}
+  .chip:hover{border-color:var(--rak-navy);color:var(--rak-navy)}
+  .chip.active{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);text-align:left;padding:14px 24px;border-bottom:1px solid var(--rak-navy-10);white-space:nowrap}
+  td{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--rak-mist)}
+  td .nm{font-family:var(--font-medium);display:block}
+  td .sub{font-size:11px;color:var(--rak-navy-60)}
+  .status{display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:50px;white-space:nowrap}
+  .status.hold{background:#f6ece8;color:var(--rak-terracotta)}
+  .status.eoi{background:#eaf1f7;color:#1d4568}
+  .status.reserved{background:#efe9d9;color:#6b5520}
+  .status.spa{background:#e9f0e9;color:#2e5238}
+  .status.done{background:var(--rak-navy);color:var(--rak-white)}
+  .status.cancelled{background:#f3f3f3;color:#888}
+
+  .pbar{width:130px;height:6px;background:var(--rak-mist);border-radius:6px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--rak-terracotta);border-radius:6px}
+  .pbar-l{font-size:11px;color:var(--rak-navy-60);margin-top:5px;display:block}
+
+  .row-cta{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);white-space:nowrap}
+  .row-cta:hover{text-decoration:underline}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  @media (max-width:1024px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .nav a.active{background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);border-bottom:1px solid var(--rak-navy-10)}
+  }
+  @media (max-width:640px){
+    .kpis{grid-template-columns:1fr 1fr}h1{font-size:28px}
+    .hold-alert .countdown{margin-left:0}
+    .brand img{height:28px}
+    .fgrid{grid-template-columns:1fr}
+    input[type=text],select,textarea{font-size:16px} /* prevents iOS zoom-on-focus */
+    /* bookings table becomes stacked cards */
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{padding:14px 18px;border-bottom:1px solid var(--rak-navy-10)}
+    tr:last-child{border-bottom:none}
+    td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+    td:nth-child(2){display:block;text-align:left;margin-bottom:2px}
+    td::before{content:"";font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rak-navy-60)}
+    td:nth-child(2)::before{display:none}
+    td:first-child::before{content:"Ref"}
+    td:nth-child(3)::before{content:"Client"}
+    td:nth-child(4)::before{content:"Booked"}
+    td:nth-child(5)::before{content:"Sale value (AED)"}
+    td:nth-child(6)::before{content:"Payments"}
+    td:nth-child(7)::before{content:"Status"}
+    .detail-row.open{display:block}
+    .detail-row td{display:block;text-align:left;padding:0}
+    .detail-row td::before{display:none !important}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="broker-dashboard.html" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="broker-dashboard.html">Dashboard</a>
+      <a href="broker-projects.html">Projects &amp; resources</a>
+      <a href="broker-leads.html">My leads</a>
+      <a href="#" class="active" aria-current="page">Bookings</a>
+      <a href="broker-commissions.html">Commissions</a>
+      <a href="broker-help.html">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button> <!-- TODO: call your sign-out endpoint first -->
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="head">
+    <div>
+      <p class="eyebrow">Broker Portal</p>
+      <h1>Bookings</h1>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" type="button" id="toggle-res">+ New reservation</button>
+      <a class="btn ghost" href="broker-projects.html">Browse projects</a>
+    </div>
+  </div>
+
+  <!-- ============ RESERVATION CREATION (mockup) ============ -->
+  <section class="res-panel" id="res-panel" aria-label="Create a reservation">
+    <h2>Create a reservation</h2>
+    <p class="note">Reserve a unit for your client. Complete the reservation, including payment, within <b>20 minutes</b> — one 20-minute postponement is allowed. A land registration fee of AED 3,000 applies at reservation. <!-- Policy from the live portal --></p>
+    <form id="res-form" action="#" method="post" novalidate>
+      <div class="fgrid">
+        <div>
+          <label for="ResProject">Project *</label>
+          <select id="ResProject"> <!-- Two masterplans: Mina & The Strand -->
+            <option value="">Select project</option>
+            <optgroup label="Mina">
+              <option>Nura</option><option>Solera</option><option>Mirasol</option><option>Mirasol II</option><option>Skai</option>
+              <option>Anantara Residences</option><option>Enta Mina</option><option>Quattro Del Mar</option>
+              <option>Cape Hayat</option><option>Beach House</option>
+            </optgroup>
+            <optgroup label="The Strand">
+              <option>Lunara</option>
+            </optgroup>
+          </select>
+        </div>
+        <div><label for="ResUnit">Unit *</label><input type="text" id="ResUnit" placeholder="e.g. N-1204"></div>
+        <div>
+          <label for="ResLead">Client (registered lead) *</label>
+          <select id="ResLead"> <!-- DATA: bind broker's confirmed leads -->
+            <option value="">Select lead</option>
+            <option>Sarah Mansoor — LD-2026-0112</option>
+            <option>James Whitfield — LD-2026-0118</option>
+            <option>Alia Rahman — LD-2026-0121</option>
+            <option>Dmitri Volkov — LD-2026-0137</option>
+            <option>Fatima Al Shamsi — LD-2026-0144</option>
+          </select>
+        </div>
+        <div>
+          <label for="ResType">Payment plan *</label>
+          <select id="ResType"> <!-- DATA: bind live plans per unit, e.g. “SKAI — Standard Price 50/50 V3” -->
+            <option value="">Select plan</option>
+            <option>EOI — AED 50,000 (48h hold)</option>
+            <option>Standard 50/50</option>
+            <option>40/60 payment plan</option>
+            <option>60/40 post-handover</option>
+            <option>50/50 post-handover</option>
+          </select>
+        </div>
+        <div>
+          <label for="ResPay">Payment method</label>
+          <select id="ResPay">
+            <option value="">Select</option>
+            <option>Bank transfer</option><option>Card</option><option>Cheque</option>
+          </select>
+        </div>
+        <div>
+          <label for="ResIdFile">Client ID / passport</label>
+          <div class="upload">
+            <span class="file-name" id="fn-resid">No file selected</span>
+            <button type="button" class="btn-ghost-sm" onclick="document.getElementById('ResIdFile').click()">Upload</button>
+            <input type="file" id="ResIdFile" accept=".pdf,.jpg,.jpeg,.png">
+          </div>
+        </div>
+        <div class="span-3" style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="joint-toggle" style="width:15px;height:15px;accent-color:var(--rak-navy)">
+          <label for="joint-toggle" style="margin:0;cursor:pointer">Add a joint buyer (optional)</label>
+        </div>
+        <div class="span-3 hidden" id="joint-fields">
+          <div class="fgrid">
+            <div><label for="JName">Joint buyer — full name</label><input type="text" id="JName"></div>
+            <div><label for="JPassport">Passport number</label><input type="text" id="JPassport"></div>
+            <div><label for="JMobile">Mobile</label><input type="tel" id="JMobile"></div>
+          </div>
+        </div>
+        <div class="span-3"><label for="ResNotes">Notes</label><textarea id="ResNotes" placeholder="Plan discussed, client preferences…"></textarea></div>
+      </div>
+      <div class="res-actions">
+        <button type="submit" class="btn">Reserve unit</button>
+        <button type="button" class="btn ghost" onclick="openConfirm('quote')">Generate quotation</button>
+        <button type="button" class="btn ghost" id="cancel-res">Cancel</button>
+        <span class="form-msg" id="res-msg" role="alert">Please complete the required fields — project, unit, client and payment plan.</span>
+      </div>
+    </form>
+    <!-- Success state (mockup — shown after submit) -->
+    <div class="res-ok" id="res-ok" role="status">
+      <p class="eyebrow">Reservation placed</p>
+      <h3>The unit is held for your client</h3>
+      <p class="ref">Booking reference <b>BK-2612</b> · Hold expires in <b>48 hours</b></p>
+      <p class="copy">Our sales team will confirm the reservation as soon as the payment is received. You can follow every milestone in your bookings below — we’ll keep you posted along the way.</p>
+      <div class="res-actions"><button type="button" class="btn" id="res-done">View my bookings</button></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVE HOLD ALERT ============ -->
+  <div class="hold-alert" role="alert"> <!-- DATA: show when broker has an active unit hold -->
+    <div>
+      <p class="t">Active unit hold — Skai SK-1801 (2BR, Raha Island)</p>
+      <p class="s">Client: Fatima Al Shamsi · Hold placed 9 Jun, 14:20 GST</p>
+    </div>
+    <span class="countdown" id="countdown">22:41:09</span>
+    <a class="act" href="#" onclick="openConfirm('eoi');return false;">Convert to EOI</a>
+    <a class="act" href="#" onclick="openConfirm('release');return false;">Release unit</a>
+  </div>
+
+  <!-- ============ SUMMARY ============ -->
+  <section class="kpis" aria-label="Bookings summary"> <!-- DATA -->
+    <div class="kpi"><p class="label">Active holds</p><p class="value">1</p></div>
+    <div class="kpi"><p class="label">Reserved</p><p class="value">2</p></div>
+    <div class="kpi"><p class="label">SPA signed</p><p class="value">3</p></div>
+    <div class="kpi"><p class="label">Total sales value</p><p class="value">AED 9.2M</p></div>
+  </section>
+
+  <!-- ============ BOOKINGS TABLE ============ -->
+  <section class="card" aria-label="Bookings">
+    <div class="card-head">
+      <h2>All bookings</h2>
+      <span style="font-size:11px;color:var(--rak-navy-60)">“View details” shows each booking’s stage and what happens next</span>
+      <div class="filters" role="group" aria-label="Filter bookings">
+        <button class="chip active" data-f="all" type="button">All</button>
+        <button class="chip" data-f="hold" type="button">On hold</button>
+        <button class="chip" data-f="eoi" type="button">EOI</button>
+        <button class="chip" data-f="reserved" type="button">Reserved</button>
+        <button class="chip" data-f="spa" type="button">SPA signed</button>
+        <button class="chip" data-f="done" type="button">Completed</button>
+        <button class="chip" data-f="cancelled" type="button">Cancelled</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table> <!-- DATA: bind booking rows -->
+        <thead>
+          <tr><th>Ref</th><th>Unit</th><th>Client</th><th>Booked</th><th>Sale value (AED)</th><th>Payments</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="rows">
+          <tr data-s="hold">
+            <td><span class="nm">BK-2611</span></td>
+            <td><span class="nm">Skai — SK-1801</span><span class="sub">2BR · Raha Island</span></td>
+            <td>Fatima Al Shamsi</td>
+            <td>9 Jun 2026</td>
+            <td>1,960,000</td>
+            <td><span class="pbar"><i style="width:0%"></i></span><span class="pbar-l">Hold — no payment yet</span></td>
+            <td><span class="status hold" title="48-hour hold, no payment yet — convert to EOI to keep the unit">On hold · 48h</span></td>
+            <td><a class="row-cta" href="#" onclick="openConfirm('eoi');return false;">Convert to EOI</a><br><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="hold">
+            <td colspan="8">
+              <div class="timeline"><span class="step now">Hold</span><span class="step">EOI</span><span class="step">Reserved</span><span class="step">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Next step:</b> convert to EOI before the hold expires — otherwise SK-1801 returns to open inventory automatically.</p>
+              <div class="d-actions">
+                <a class="row-cta" href="#" onclick="openConfirm('eoi');return false;">Convert to EOI</a>
+                <a class="row-cta" href="#" onclick="openConfirm('release');return false;">Release unit</a>
+              </div>
+            </td>
+          </tr>
+          <tr data-s="eoi">
+            <td><span class="nm">BK-2598</span></td>
+            <td><span class="nm">Nura — N-0712</span><span class="sub">1BR · Downtown Mina</span></td>
+            <td>Layla Ibrahim</td>
+            <td>4 Jun 2026</td>
+            <td>1,395,000</td>
+            <td><span class="pbar"><i style="width:5%"></i></span><span class="pbar-l">EOI AED 50,000 received</span></td>
+            <td><span class="status eoi" title="Expression of interest received — unit secured while the down payment is collected">EOI paid</span></td>
+            <td><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="eoi">
+            <td colspan="8">
+              <div class="timeline"><span class="step done">Hold</span><span class="step now">EOI</span><span class="step">Reserved</span><span class="step">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Next step:</b> collect the 10% down payment to move to Reserved. A payment request was sent to Layla on 4 Jun.</p>
+              <div class="d-actions">
+                <a class="row-cta" href="#" onclick="showToast('Payment link re-sent to Layla Ibrahim — valid for 72 hours.');return false;">Resend payment link</a> <!-- TODO: wire -->
+                <a class="row-cta" href="#" onclick="showToast('EOI receipt download will begin shortly.');return false;">Download EOI receipt</a> <!-- TODO: wire -->
+              </div>
+            </td>
+          </tr>
+          <tr data-s="reserved">
+            <td><span class="nm">BK-2570</span></td>
+            <td><span class="nm">Solera — S-2106</span><span class="sub">Studio · Downtown Mina</span></td>
+            <td>James Whitfield</td>
+            <td>27 May 2026</td>
+            <td>880,000</td>
+            <td><span class="pbar"><i style="width:10%"></i></span><span class="pbar-l">10% down payment received</span></td>
+            <td><span class="status reserved" title="Down payment received — SPA in preparation">Reserved</span></td>
+            <td><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="reserved">
+            <td colspan="8">
+              <div class="timeline"><span class="step done">Hold</span><span class="step done">EOI</span><span class="step now">Reserved</span><span class="step">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Next step:</b> the SPA is being prepared by sales administration — James will be offered a signing appointment within 5 working days.</p>
+              <div class="d-actions"><a class="row-cta" href="#" onclick="showToast('Reservation form download will begin shortly.');return false;">Download reservation form</a></div> <!-- TODO: wire -->
+            </td>
+          </tr>
+          <tr data-s="reserved">
+            <td><span class="nm">BK-2563</span></td>
+            <td><span class="nm">Mirasol II — M2-0703</span><span class="sub">2BR · Raha Island</span></td>
+            <td>Alia Rahman</td>
+            <td>25 May 2026</td>
+            <td>2,150,000</td>
+            <td><span class="pbar"><i style="width:10%"></i></span><span class="pbar-l">10% down payment received</span></td>
+            <td><span class="status reserved" title="Down payment received — SPA in preparation">Reserved</span></td>
+            <td><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="reserved">
+            <td colspan="8">
+              <div class="timeline"><span class="step done">Hold</span><span class="step done">EOI</span><span class="step now">Reserved</span><span class="step">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Next step:</b> SPA signing appointment confirmed for 14 Jun at the Mina sales centre — Alia has been notified.</p>
+              <div class="d-actions"><a class="row-cta" href="#" onclick="showToast('Reservation form download will begin shortly.');return false;">Download reservation form</a></div> <!-- TODO: wire -->
+            </td>
+          </tr>
+          <tr data-s="spa">
+            <td><span class="nm">BK-2481</span></td>
+            <td><span class="nm">Nura — N-1109</span><span class="sub">1BR · Downtown Mina</span></td>
+            <td>Omar Haddad</td>
+            <td>12 Mar 2026</td>
+            <td>1,420,000</td>
+            <td><span class="pbar"><i style="width:30%"></i></span><span class="pbar-l">30% received</span></td>
+            <td><span class="status spa" title="SPA signed — milestone payments under way; your commission accrues per milestone">SPA signed</span></td>
+            <td><a class="row-cta" href="broker-commissions.html">View commission</a><br><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="spa">
+            <td colspan="8">
+              <div class="timeline"><span class="step done">Hold</span><span class="step done">EOI</span><span class="step done">Reserved</span><span class="step now">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Milestones:</b> 30% received 28 May · next instalment 5% due 10 Sep 2026. <b>Commission:</b> AED 28,400 releases once the linked milestone clears and your invoice is approved.</p>
+              <div class="d-actions"><a class="row-cta" href="broker-commissions.html">View commission line</a></div>
+            </td>
+          </tr>
+          <tr data-s="spa">
+            <td><span class="nm">BK-2444</span></td>
+            <td><span class="nm">Cape Hayat — CH-0904</span><span class="sub">2BR · Hayat Island</span></td>
+            <td>Nadia Karim</td>
+            <td>18 Feb 2026</td>
+            <td>1,780,000</td>
+            <td><span class="pbar"><i style="width:40%"></i></span><span class="pbar-l">40% received</span></td>
+            <td><span class="status spa" title="SPA signed — milestone payments under way; your commission accrues per milestone">SPA signed</span></td>
+            <td><a class="row-cta" href="broker-commissions.html">View commission</a><br><a class="row-cta toggle-detail" href="#">View details</a></td>
+          </tr>
+          <tr class="detail-row" data-s="spa">
+            <td colspan="8">
+              <div class="timeline"><span class="step done">Hold</span><span class="step done">EOI</span><span class="step done">Reserved</span><span class="step now">SPA signed</span><span class="step">Handover</span></div>
+              <p class="next-step"><b>Milestones:</b> 40% received 2 Jun · next instalment 10% due on handover readiness. <b>Commission:</b> AED 35,600 releases once the linked milestone clears and your invoice is approved.</p>
+              <div class="d-actions"><a class="row-cta" href="broker-commissions.html">View commission line</a></div>
+            </td>
+          </tr>
+          <tr data-s="done">
+            <td><span class="nm">BK-2390</span></td>
+            <td><span class="nm">Quattro Del Mar — Q-1502</span><span class="sub">3BR · Hayat Island</span></td>
+            <td>Robert Klein</td>
+            <td>9 Jan 2026</td>
+            <td>2,640,000</td>
+            <td><span class="pbar"><i style="width:100%"></i></span><span class="pbar-l">Fully paid</span></td>
+            <td><span class="status done" title="Fully paid and handed over">Completed</span></td>
+            <td><a class="row-cta" href="broker-commissions.html">View commission</a></td>
+          </tr>
+          <tr data-s="cancelled">
+            <td><span class="nm">BK-2402</span></td>
+            <td><span class="nm">Beach House — BH-0211</span><span class="sub">Loft · Hayat Island</span></td>
+            <td>Chen Wei</td>
+            <td>22 Jan 2026</td>
+            <td>1,150,000</td>
+            <td><span class="pbar"><i style="width:0%"></i></span><span class="pbar-l">Refunded</span></td>
+            <td><span class="status cancelled" title="Reservation cancelled — payments refunded to the client">Cancelled</span></td>
+            <td></td>
+          </tr>
+          <tr id="bk-empty" style="display:none"><td colspan="8" style="color:var(--rak-navy-60)">No bookings in this stage yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved</footer>
+
+<!-- ============ ACTION CONFIRMATION (mockup) ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="confirm-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="confirm">
+    <p class="eyebrow">Please confirm</p>
+    <h3 id="confirm-title"></h3>
+    <p id="confirm-body"></p>
+    <div class="confirm-actions">
+      <button class="btn" type="button" id="confirm-go"></button>
+      <button class="btn ghost" type="button" id="confirm-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Status filter
+  var active = 'all';
+  document.querySelectorAll('.filters .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.filters .chip').forEach(function(x){x.classList.remove('active')});
+      c.classList.add('active'); active = c.getAttribute('data-f');
+      var visible = 0;
+      document.querySelectorAll('#rows tr:not(#bk-empty)').forEach(function(r){
+        var show = active==='all' || r.getAttribute('data-s')===active;
+        r.style.display = show ? '' : 'none';
+        if(show && !r.classList.contains('detail-row')) visible++;
+      });
+      document.getElementById('bk-empty').style.display = visible ? 'none' : '';
+    });
+  });
+
+  // Toast feedback for demo actions
+  var toastTimer;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  // Expandable booking details (stage timeline + next step)
+  document.querySelectorAll('.toggle-detail').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var d = a.closest('tr').nextElementSibling;
+      var open = d.classList.toggle('open');
+      a.textContent = open ? 'Hide details' : 'View details';
+    });
+  });
+
+  // Deep link from commissions: #BK-xxxx expands that booking's milestone detail
+  function expandRef(ref){
+    var rows = document.querySelectorAll('#rows tr:not(.detail-row)');
+    for(var i = 0; i < rows.length; i++){
+      var nm = rows[i].querySelector('.nm');
+      if(nm && nm.textContent.trim() === ref){
+        var d = rows[i].nextElementSibling;
+        if(d && d.classList.contains('detail-row')){
+          d.classList.add('open');
+          var t = rows[i].querySelector('.toggle-detail');
+          if(t) t.textContent = 'Hide details';
+        }
+        rows[i].scrollIntoView({behavior:'smooth', block:'center'});
+        rows[i].style.background = 'var(--rak-mist)';
+        break;
+      }
+    }
+  }
+  if(/^#BK-/.test(location.hash)) expandRef(location.hash.slice(1));
+  window.addEventListener('hashchange', function(){ if(/^#BK-/.test(location.hash)) expandRef(location.hash.slice(1)); });
+
+  // Action confirmations — each spells out what happens next (mockup; wire to API)
+  var confirmCfg = {
+    eoi: {
+      title:'Convert hold to EOI',
+      body:'This sends Fatima Al Shamsi a payment request for the AED 50,000 EOI on Skai SK-1801. The unit stays secured beyond the 48-hour hold, and the booking moves to “EOI paid” as soon as payment is received.',
+      cta:'Send payment request',
+      done:'Payment request sent — we’ll notify you the moment the EOI is received.'
+    },
+    release: {
+      title:'Release this unit?',
+      body:'Skai SK-1801 returns to open inventory immediately and your client’s hold ends. This can’t be undone — a new hold would be needed if plans change.',
+      cta:'Release unit',
+      done:'Unit released — SK-1801 is back in open inventory.'
+    },
+    quote: {
+      title:'Quotation ready',
+      body:'A PDF quotation for the selected unit and payment plan — including the AED 3,000 land registration fee and full instalment schedule — has been prepared.',
+      cta:'Email me the quotation',
+      done:'Quotation sent to your email. (Demo — wire to your quotation endpoint.)'
+    }
+  };
+  var cOverlay = document.getElementById('confirm-overlay');
+  function openConfirm(type){
+    var c = confirmCfg[type];
+    document.getElementById('confirm-title').textContent = c.title;
+    document.getElementById('confirm-body').textContent = c.body;
+    var go = document.getElementById('confirm-go');
+    var cancel = document.getElementById('confirm-cancel');
+    go.textContent = c.cta;
+    go.style.display = '';
+    cancel.textContent = 'Cancel';
+    go.onclick = function(){
+      document.getElementById('confirm-body').textContent = c.done;
+      go.style.display = 'none';
+      cancel.textContent = 'Done';
+    };
+    cOverlay.classList.add('show');
+  }
+  document.getElementById('confirm-cancel').addEventListener('click', function(){ cOverlay.classList.remove('show'); });
+  cOverlay.addEventListener('click', function(e){ if(e.target === cOverlay) cOverlay.classList.remove('show'); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cOverlay.classList.remove('show'); });
+
+  // Reservation creation (mockup) — replace submit with real POST
+  var resPanel = document.getElementById('res-panel');
+  function openRes(){ resPanel.classList.add('show'); resPanel.scrollIntoView({behavior:'smooth'}); }
+  document.getElementById('toggle-res').addEventListener('click', openRes);
+  document.getElementById('cancel-res').addEventListener('click', function(){ resPanel.classList.remove('show'); });
+  if(location.hash === '#new') openRes();
+
+  document.getElementById('joint-toggle').addEventListener('change', function(){
+    document.getElementById('joint-fields').classList.toggle('hidden', !this.checked);
+  });
+  document.getElementById('ResIdFile').addEventListener('change', function(){
+    document.getElementById('fn-resid').textContent = this.files.length ? this.files[0].name : 'No file selected';
+  });
+  document.getElementById('res-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var req = ['ResProject','ResUnit','ResLead','ResType'];
+    var firstInvalid = null;
+    req.forEach(function(id){
+      var el = document.getElementById(id);
+      var empty = !el.value.trim();
+      el.style.borderBottomColor = empty ? 'var(--rak-terracotta)' : '';
+      if(empty && !firstInvalid) firstInvalid = el;
+    });
+    var msg = document.getElementById('res-msg');
+    if(firstInvalid){
+      msg.classList.add('show');
+      firstInvalid.focus();
+      firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+    } else {
+      msg.classList.remove('show');
+      document.getElementById('res-form').style.display = 'none';
+      document.getElementById('res-ok').classList.add('show');
+      resPanel.scrollIntoView({behavior:'smooth'});
+    }
+  });
+  // Opens the panel when arriving at #new from another page or in-page link
+  window.addEventListener('hashchange', function(){ if(location.hash === '#new') openRes(); });
+  document.getElementById('res-done').addEventListener('click', function(){
+    document.getElementById('res-form').reset();
+    document.getElementById('res-form').style.display = '';
+    document.getElementById('res-ok').classList.remove('show');
+    resPanel.classList.remove('show');
+  });
+
+  // Demo 48h hold countdown — replace with server-provided expiry
+  var end = Date.now() + (22*3600 + 41*60 + 9) * 1000;
+  setInterval(function(){
+    var s = Math.max(0, Math.floor((end - Date.now())/1000));
+    var h = String(Math.floor(s/3600)).padStart(2,'0');
+    var m = String(Math.floor(s%3600/60)).padStart(2,'0');
+    var x = String(s%60).padStart(2,'0');
+    document.getElementById('countdown').textContent = h+':'+m+':'+x;
+  }, 1000);
+
+  // Mobile menu
+  var burger = document.getElementById('burger'), pnav = document.getElementById('portal-nav');
+  burger.addEventListener('click', function(){
+    var open = pnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+</script>
+</body>
+</html>

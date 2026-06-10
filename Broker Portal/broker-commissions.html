@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Commissions — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / COMMISSIONS
+  DEVELOPER NOTES
+  1. Sample rows marked <!- - DATA - ->; bind to your API.
+  2. Commission lifecycle: Pending (awaiting milestone) →
+     Approved (invoice requested) → Paid. Adjust to your terms.
+  3. "Download statement" buttons — wire to your PDF endpoint.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c; --rak-terracotta:#af5f46; --rak-powder:#bfd2e4; --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa; --rak-white:#fff;
+    --rak-navy-10:rgba(5,28,44,.08); --rak-navy-20:rgba(5,28,44,.2); --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto;display:block} /* RAK emblem — sized to sit lightly in the bar */
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+
+  .btn{display:inline-block;padding:0 25px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:11px;text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-navy);font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+  .kpi{background:var(--rak-white);padding:22px;border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-powder)}
+  .kpi:nth-child(2){border-top-color:#2e5238}
+  .kpi:nth-child(3){border-top-color:var(--rak-terracotta)}
+  .kpi:nth-child(4){border-top-color:var(--rak-navy)}
+  .kpi .label{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .kpi .value{font-family:var(--font-display);font-size:30px;margin-top:6px}
+  .kpi .sub{font-size:12px;color:var(--rak-navy-60);margin-top:4px}
+
+  .card{background:var(--rak-white);border:1px solid var(--rak-navy-10)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--rak-navy-10);flex-wrap:wrap}
+  .card-head h2{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:50px;border:1px solid var(--rak-navy-20);background:transparent;color:var(--rak-navy-60);cursor:pointer;transition:all .2s}
+  .chip:hover{border-color:var(--rak-navy);color:var(--rak-navy)}
+  .chip.active{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);text-align:left;padding:14px 24px;border-bottom:1px solid var(--rak-navy-10);white-space:nowrap}
+  td{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--rak-mist)}
+  td .nm{font-family:var(--font-medium);display:block}
+  td .sub{font-size:11px;color:var(--rak-navy-60)}
+  td.amount{font-family:var(--font-medium);white-space:nowrap}
+  .status{display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:50px;white-space:nowrap}
+  .status.pending{background:#f6ece8;color:var(--rak-terracotta)}
+  .status.approved{background:#eaf1f7;color:#1d4568}
+  .status.paid{background:#e9f0e9;color:#2e5238}
+  .row-cta{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);white-space:nowrap}
+  .row-cta:hover{text-decoration:underline}
+
+  tfoot td{font-family:var(--font-medium);background:var(--rak-mist);border-top:2px solid var(--rak-navy-20)}
+
+  /* Payout info strip */
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+  .info .card{padding:26px}
+  .info h3{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+  .info p{font-size:13px;color:var(--rak-navy-60);line-height:1.6em}
+  .info .navy{background:var(--rak-navy);color:var(--rak-white);border:none}
+  .info .navy h3{color:var(--rak-white)}
+  .info .navy p{color:var(--rak-powder)}
+  .info .navy .btn{background:var(--rak-white);border-color:var(--rak-white);color:var(--rak-navy);margin-top:16px;min-width:0}
+  .info .navy .btn:hover{background:transparent;color:var(--rak-white)}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  /* ---------- Statement (mockup document) ---------- */
+  .stmt-overlay{display:none;position:fixed;inset:0;background:rgba(5,28,44,.55);z-index:50;overflow:auto;padding:24px}
+  .stmt-overlay.show{display:block}
+  .stmt{max-width:780px;margin:0 auto;background:var(--rak-white);padding:40px}
+  .stmt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid var(--rak-navy);padding-bottom:20px;margin-bottom:6px;flex-wrap:wrap}
+  .stmt-top img{height:64px;width:auto}
+  .stmt-meta{text-align:right;font-size:13px;color:var(--rak-navy-60);line-height:1.6em}
+  .stmt-meta b{font-family:var(--font-medium);color:var(--rak-navy);font-weight:normal}
+  .stmt th,.stmt td{padding:11px 10px}
+  .stmt-totals{border-top:2px solid var(--rak-navy);margin-top:4px;padding:14px 10px 0;display:grid;gap:7px}
+  .stmt-totals .row{display:flex;justify-content:space-between;font-size:13px;color:var(--rak-navy-60)}
+  .stmt-totals .row b{font-family:var(--font-medium);font-weight:normal;color:var(--rak-navy)}
+  .stmt-totals .row.total{font-family:var(--font-display);font-size:18px;color:var(--rak-terracotta)}
+  .stmt-note{font-size:11px;color:var(--rak-navy-60);margin-top:16px;line-height:1.6em}
+  .stmt-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .btn.ghost{background:transparent;color:var(--rak-navy)}
+  .btn.ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+  .hidden{display:none !important}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:var(--rak-navy);color:var(--rak-white);font-family:var(--font-medium);font-size:12px;letter-spacing:.4px;padding:14px 24px;border-radius:50px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:60;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .stmt h4{font-family:var(--font-medium);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:20px 0 6px}
+  .stmt .body p{font-size:13px;color:var(--rak-navy-60);line-height:1.65em}
+  @media print{
+    body > :not(.stmt-overlay){display:none !important}
+    .stmt-overlay:not(.show){display:none !important}
+    .stmt-overlay.show{display:block !important;position:static;background:none;padding:0}
+    .stmt{max-width:none;padding:0}
+    .stmt-actions{display:none !important}
+  }
+
+  @media (max-width:1024px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .info{grid-template-columns:1fr}
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .nav a.active{background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);border-bottom:1px solid var(--rak-navy-10)}
+  }
+  @media (max-width:640px){
+    .kpis{grid-template-columns:1fr 1fr}h1{font-size:28px}
+    .brand img{height:28px}
+    /* commission lines become stacked cards (statement table keeps its layout) */
+    section.card thead{display:none}
+    section.card table,section.card tbody,section.card tr,section.card td{display:block;width:100%}
+    section.card tfoot{display:none}
+    section.card tr{padding:14px 18px;border-bottom:1px solid var(--rak-navy-10)}
+    section.card tr:last-child{border-bottom:none}
+    section.card td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+    section.card td:first-child{display:block;text-align:left;margin-bottom:2px}
+    section.card td::before{content:"";font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rak-navy-60)}
+    section.card td:first-child::before{display:none}
+    section.card td:nth-child(2)::before{content:"Client"}
+    section.card td:nth-child(3)::before{content:"Booking ref"}
+    section.card td:nth-child(4)::before{content:"Sale value (AED)"}
+    section.card td:nth-child(5)::before{content:"Rate"}
+    section.card td:nth-child(6)::before{content:"Commission (AED)"}
+    section.card td:nth-child(7)::before{content:"Status"}
+    .stmt{padding:24px 18px}
+    .stmt-meta{text-align:left}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="broker-dashboard.html" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="broker-dashboard.html">Dashboard</a>
+      <a href="broker-projects.html">Projects &amp; resources</a>
+      <a href="broker-leads.html">My leads</a>
+      <a href="broker-bookings.html">Bookings</a>
+      <a href="#" class="active" aria-current="page">Commissions</a>
+      <a href="broker-help.html">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button> <!-- TODO: call your sign-out endpoint first -->
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="head">
+    <div>
+      <p class="eyebrow">Broker Portal</p>
+      <h1>Commissions</h1>
+    </div>
+    <button class="btn" type="button" id="open-stmt">Download statement</button>
+  </div>
+
+  <!-- ============ KPIs ============ -->
+  <section class="kpis" aria-label="Commission summary"> <!-- DATA -->
+    <div class="kpi"><p class="label">Earned YTD</p><p class="value">AED 226,500</p><p class="sub">7 deals · 2026 to date</p></div>
+    <div class="kpi"><p class="label">Paid out</p><p class="value">AED 144,300</p><p class="sub">last payout 28 May</p></div>
+    <div class="kpi"><p class="label">Pending</p><p class="value">AED 82,200</p><p class="sub">incl. AED 18,200 approved</p></div>
+    <div class="kpi"><p class="label">Next payout run</p><p class="value">25 Jun</p><p class="sub">monthly cycle</p></div>
+  </section>
+
+  <!-- ============ COMMISSIONS TABLE ============ -->
+  <section class="card" aria-label="Commission lines">
+    <div class="card-head">
+      <h2>Commission lines — 2026</h2>
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button class="chip active" data-f="all" type="button">All</button>
+        <button class="chip" data-f="pending" type="button">Pending</button>
+        <button class="chip" data-f="approved" type="button">Approved</button>
+        <button class="chip" data-f="paid" type="button">Paid</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table> <!-- DATA: bind commission rows -->
+        <thead>
+          <tr><th>Deal</th><th>Client</th><th>Booking ref</th><th>Sale value (AED)</th><th>Rate</th><th>Commission (AED)</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="rows">
+          <tr data-s="pending">
+            <td><span class="nm">Nura — N-1109</span><span class="sub">SPA signed 12 Mar 2026</span></td>
+            <td>Omar Haddad</td>
+            <td>BK-2481</td>
+            <td>1,420,000</td>
+            <td>2%</td>
+            <td class="amount">28,400</td>
+            <td><span class="status pending">Pending · 30% milestone</span></td>
+            <td><a class="row-cta" href="broker-bookings.html#BK-2481">Track milestones</a></td>
+          </tr>
+          <tr data-s="pending">
+            <td><span class="nm">Cape Hayat — CH-0904</span><span class="sub">SPA signed 18 Feb 2026</span></td>
+            <td>Nadia Karim</td>
+            <td>BK-2444</td>
+            <td>1,780,000</td>
+            <td>2%</td>
+            <td class="amount">35,600</td>
+            <td><span class="status pending">Pending · 40% milestone</span></td>
+            <td><a class="row-cta" href="broker-bookings.html#BK-2444">Track milestones</a></td>
+          </tr>
+          <tr data-s="approved">
+            <td><span class="nm">Solera — S-1404</span><span class="sub">SPA signed 30 Apr 2026</span></td>
+            <td>Hassan Mahmoud</td>
+            <td>BK-2521</td>
+            <td>910,000</td>
+            <td>2%</td>
+            <td class="amount">18,200</td>
+            <td><span class="status approved">Approved · invoice now</span></td>
+            <td><a class="row-cta" href="#" onclick="openInvoice();return false;">Submit invoice</a></td>
+          </tr>
+          <tr data-s="paid">
+            <td><span class="nm">Quattro Del Mar — Q-1502</span><span class="sub">Completed 9 Jan 2026</span></td>
+            <td>Robert Klein</td>
+            <td>BK-2390</td>
+            <td>2,640,000</td>
+            <td>2.5%</td>
+            <td class="amount">66,000</td>
+            <td><span class="status paid">Paid · 28 May</span></td>
+            <td><a class="row-cta" href="#" onclick="openReceipt({deal:'Quattro Del Mar — Q-1502', ref:'BK-2390', amount:'66,000', date:'28 May 2026', payref:'PR-2026-0528-114'});return false;">Receipt</a></td>
+          </tr>
+          <tr data-s="paid">
+            <td><span class="nm">Mirasol — M-0608</span><span class="sub">Completed 15 Dec 2025</span></td>
+            <td>Sana Qureshi</td>
+            <td>BK-2301</td>
+            <td>1,890,000</td>
+            <td>2%</td>
+            <td class="amount">37,800</td>
+            <td><span class="status paid">Paid · 25 Apr</span></td>
+            <td><a class="row-cta" href="#" onclick="openReceipt({deal:'Mirasol — M-0608', ref:'BK-2301', amount:'37,800', date:'25 Apr 2026', payref:'PR-2026-0425-078'});return false;">Receipt</a></td>
+          </tr>
+          <tr data-s="paid">
+            <td><span class="nm">Nura — N-0303</span><span class="sub">Completed 20 Jan 2026</span></td>
+            <td>Daniel Osei</td>
+            <td>BK-2398</td>
+            <td>1,520,000</td>
+            <td>2%</td>
+            <td class="amount">30,400</td>
+            <td><span class="status paid">Paid · 25 Mar</span></td>
+            <td><a class="row-cta" href="#" onclick="openReceipt({deal:'Nura — N-0303', ref:'BK-2398', amount:'30,400', date:'25 Mar 2026', payref:'PR-2026-0325-051'});return false;">Receipt</a></td>
+          </tr>
+          <tr data-s="paid">
+            <td><span class="nm">Skai — SK-0905</span><span class="sub">Completed 2 Feb 2026</span></td>
+            <td>Maryam Al Ali</td>
+            <td>BK-2410</td>
+            <td>505,000</td>
+            <td>2%</td>
+            <td class="amount">10,100</td>
+            <td><span class="status paid">Paid · 25 Mar</span></td>
+            <td><a class="row-cta" href="#" onclick="openReceipt({deal:'Skai — SK-0905', ref:'BK-2410', amount:'10,100', date:'25 Mar 2026', payref:'PR-2026-0325-052'});return false;">Receipt</a></td>
+          </tr>
+          <tr id="cm-empty" style="display:none"><td colspan="8" style="color:var(--rak-navy-60)">No commission lines in this status.</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Total 2026</td>
+            <td class="amount">AED 226,500</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PAYOUT INFO ============ -->
+  <div class="info">
+    <div class="card">
+      <h3>How payouts work</h3>
+      <p>Commission is released once the linked payment milestone is received from your client and your tax invoice is approved. Payout runs are processed monthly on the 25th — submit invoices at least 5 working days before the run. <!-- DATA: adjust to actual policy --></p>
+      <p style="margin-top:12px"><a class="row-cta" href="#" id="open-policy">Commission policy &amp; agency agreement (PDF) &rarr;</a></p>
+    </div>
+    <div class="card navy">
+      <h3>Questions about a payment?</h3>
+      <p>Broker relations team · Toll free 800 4020 · Sun–Thu, 9am–6pm GST</p>
+      <a class="btn" href="https://www.rakproperties.ae/contact" target="_blank" rel="noopener">Contact us</a>
+    </div>
+  </div>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ PAYOUT RECEIPT (mockup — populated per deal) ============ -->
+<div class="stmt-overlay" id="rcpt-overlay" role="dialog" aria-modal="true" aria-label="Payout receipt">
+  <div class="stmt" style="max-width:520px">
+    <div class="stmt-top">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" onerror="this.src='https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg';this.onerror=null;">
+      <div class="stmt-meta">
+        <p class="eyebrow">Payout receipt</p>
+        <p><b>Hydar A.</b> · Coastal Realty LLC · BRK-0142</p> <!-- DATA -->
+      </div>
+    </div>
+    <div class="stmt-totals" style="border-top:none;padding-top:10px">
+      <div class="row"><span>Deal</span><b id="r-deal"></b></div>
+      <div class="row"><span>Booking reference</span><b id="r-ref"></b></div>
+      <div class="row"><span>Paid on</span><b id="r-date"></b></div>
+      <div class="row"><span>Payment reference</span><b id="r-payref"></b></div>
+      <div class="row total"><span>Amount paid</span><span id="r-amount"></span></div>
+    </div>
+    <p class="stmt-note">Paid by bank transfer to your registered account, exclusive of VAT. For queries quote the payment reference — toll free 800 4020.</p>
+    <div class="stmt-actions">
+      <button class="btn" type="button" onclick="window.print()">Print / save as PDF</button>
+      <button class="btn ghost" type="button" id="close-rcpt">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SUBMIT INVOICE (mockup) ============ -->
+<div class="stmt-overlay" id="inv-overlay" role="dialog" aria-modal="true" aria-label="Submit tax invoice">
+  <div class="stmt" style="max-width:520px">
+    <p class="eyebrow">Approved commission</p>
+    <h2 style="font-family:var(--font-display);font-weight:400;font-size:26px;margin:8px 0 4px">Submit tax invoice — AED 18,200</h2>
+    <p style="font-size:13px;color:var(--rak-navy-60);margin-bottom:18px">Solera — S-1404 · Booking BK-2521. Quote your TRN and the booking reference on the invoice.</p> <!-- DATA -->
+    <div id="inv-form">
+      <label for="InvNo" style="display:block;font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px">Invoice number</label>
+      <input type="text" id="InvNo" placeholder="e.g. INV-2026-031" style="width:100%;height:46px;padding:0 14px;font-family:var(--font-body);font-size:14px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--rak-mist);border:1px dashed var(--rak-navy-20);padding:9px 14px;flex-wrap:wrap">
+        <span id="fn-inv" style="font-size:13px;font-family:var(--font-medium)">No file selected</span>
+        <button type="button" class="btn ghost" style="min-width:0;height:32px;line-height:29px;padding:0 18px;font-size:10px" onclick="document.getElementById('InvFile').click()">Upload PDF</button>
+        <input type="file" id="InvFile" accept=".pdf" style="display:none">
+      </div>
+    </div>
+    <p class="stmt-note hidden" id="inv-ok" style="color:#2e5238">✓ Invoice received — once approved it joins the payout run on 25 Jun.</p>
+    <div class="stmt-actions">
+      <button class="btn" type="button" id="inv-submit">Submit invoice</button>
+      <button class="btn ghost" type="button" id="close-inv">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATEMENT MOCKUP (opens from "Download statement") ============ -->
+<div class="stmt-overlay" id="stmt-overlay" role="dialog" aria-modal="true" aria-label="Commission statement">
+  <div class="stmt">
+    <div class="stmt-top">
+      <img src="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" alt="RAK Properties">
+      <div class="stmt-meta">
+        <p class="eyebrow">Commission statement</p>
+        <p><b>Hydar A.</b> · Coastal Realty LLC · Broker ID BRK-0142</p> <!-- DATA -->
+        <p>Period 1 Jan – 10 Jun 2026 · Issued 10 Jun 2026</p>
+      </div>
+    </div>
+    <table> <!-- DATA: bind statement lines -->
+      <thead><tr><th>Deal</th><th>Ref</th><th>Rate</th><th>Commission (AED)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Nura — N-1109</td><td>BK-2481</td><td>2%</td><td class="amount">28,400</td><td>Pending</td></tr>
+        <tr><td>Cape Hayat — CH-0904</td><td>BK-2444</td><td>2%</td><td class="amount">35,600</td><td>Pending</td></tr>
+        <tr><td>Solera — S-1404</td><td>BK-2521</td><td>2%</td><td class="amount">18,200</td><td>Approved</td></tr>
+        <tr><td>Quattro Del Mar — Q-1502</td><td>BK-2390</td><td>2.5%</td><td class="amount">66,000</td><td>Paid 28 May</td></tr>
+        <tr><td>Mirasol — M-0608</td><td>BK-2301</td><td>2%</td><td class="amount">37,800</td><td>Paid 25 Apr</td></tr>
+        <tr><td>Nura — N-0303</td><td>BK-2398</td><td>2%</td><td class="amount">30,400</td><td>Paid 25 Mar</td></tr>
+        <tr><td>Skai — SK-0905</td><td>BK-2410</td><td>2%</td><td class="amount">10,100</td><td>Paid 25 Mar</td></tr>
+      </tbody>
+    </table>
+    <div class="stmt-totals">
+      <div class="row"><span>Paid to date</span><b>AED 144,300</b></div>
+      <div class="row"><span>Approved — awaiting invoice</span><b>AED 18,200</b></div>
+      <div class="row"><span>Pending milestones</span><b>AED 64,000</b></div>
+      <div class="row total"><span>Total earned</span><span>AED 226,500</span></div>
+    </div>
+    <p class="stmt-note">All amounts in AED, exclusive of VAT. This statement is generated for reference — final figures follow your agency agreement and approved tax invoices. For queries, contact the broker relations team on toll free 800 4020.</p>
+    <div class="stmt-actions">
+      <button class="btn" type="button" onclick="window.print()">Print / save as PDF</button>
+      <button class="btn ghost" type="button" id="close-stmt">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COMMISSION POLICY & AGENCY AGREEMENT (mockup) ============ -->
+<div class="stmt-overlay" id="policy-overlay" role="dialog" aria-modal="true" aria-label="Commission policy and agency agreement">
+  <div class="stmt">
+    <div class="stmt-top">
+      <img src="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" alt="RAK Properties">
+      <div class="stmt-meta">
+        <p class="eyebrow">Commission policy &amp; agency agreement</p>
+        <p><b>Key terms — summary for brokers</b></p>
+        <p>Version 2026.1 · Effective 1 Jan 2026</p> <!-- DATA -->
+      </div>
+    </div>
+    <div class="body"> <!-- DATA: replace with your actual policy terms -->
+      <h4>Commission rates</h4>
+      <p>Standard rate of 2% of the net sale value, with 2.5% on selected launches as announced per campaign. Rates are confirmed in writing at booking and shown on each commission line in this portal.</p>
+      <h4>Payout cycle</h4>
+      <p>Commission is released milestone by milestone: once the linked client payment is received and your tax invoice is approved, the amount joins the next monthly payout run on the 25th. Invoices should reach us at least 5 working days before the run.</p>
+      <h4>Lead protection</h4>
+      <p>Registered leads are protected for 60 days from approval. Protection follows the first valid registration — duplicates are resolved in favour of the earlier record, and you’ll be notified either way within one working day.</p>
+      <h4>Invoicing requirements</h4>
+      <p>Tax invoices must quote your TRN, the booking reference and the commission line amount. Invoices are submitted through the portal once a line shows “Approved”.</p>
+      <h4>Marketing &amp; conduct</h4>
+      <p>All advertising of RAK Properties projects uses the approved assets in your marketing toolkits. Listings, pricing and campaign material require prior written approval from the broker relations team.</p>
+    </div>
+    <p class="stmt-note">This summary is provided for convenience — the signed agency agreement governs in full. For the complete document or any questions, contact broker relations on toll free 800 4020.</p>
+    <div class="stmt-actions">
+      <button class="btn" type="button" onclick="window.print()">Print / save as PDF</button>
+      <a class="btn ghost" href="#" style="min-width:0" onclick="showToast('The signed agreement hasn’t been attached yet — broker relations can share it directly.');return false;">Download full agreement</a> <!-- TODO: attach signed agreement PDF -->
+      <button class="btn ghost" type="button" id="close-policy">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.filters .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.filters .chip').forEach(function(x){x.classList.remove('active')});
+      c.classList.add('active');
+      var f = c.getAttribute('data-f');
+      var visible = 0;
+      document.querySelectorAll('#rows tr:not(#cm-empty)').forEach(function(r){
+        var show = f==='all' || r.getAttribute('data-s')===f;
+        r.style.display = show ? '' : 'none';
+        if(show) visible++;
+      });
+      document.getElementById('cm-empty').style.display = visible ? 'none' : '';
+    });
+  });
+
+  // Mobile menu
+  var burger = document.getElementById('burger'), pnav = document.getElementById('portal-nav');
+  burger.addEventListener('click', function(){
+    var open = pnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+
+  // Statement mockup — replace with your PDF endpoint when ready
+  var stmt = document.getElementById('stmt-overlay');
+  document.getElementById('open-stmt').addEventListener('click', function(){ stmt.classList.add('show'); });
+  document.getElementById('close-stmt').addEventListener('click', function(){ stmt.classList.remove('show'); });
+  stmt.addEventListener('click', function(e){ if(e.target === stmt) stmt.classList.remove('show'); });
+
+  // Toast feedback for demo actions
+  var toastTimer;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  // Invoice submission mockup — wire to your invoicing flow
+  var inv = document.getElementById('inv-overlay');
+  function openInvoice(){ inv.classList.add('show'); }
+  document.getElementById('InvFile').addEventListener('change', function(){
+    document.getElementById('fn-inv').textContent = this.files.length ? this.files[0].name : 'No file selected';
+  });
+  document.getElementById('inv-submit').addEventListener('click', function(){
+    document.getElementById('inv-form').classList.add('hidden');
+    document.getElementById('inv-ok').classList.remove('hidden');
+    this.classList.add('hidden');
+  });
+  document.getElementById('close-inv').addEventListener('click', function(){
+    inv.classList.remove('show');
+    document.getElementById('inv-form').classList.remove('hidden');
+    document.getElementById('inv-ok').classList.add('hidden');
+    document.getElementById('inv-submit').classList.remove('hidden');
+  });
+  inv.addEventListener('click', function(e){ if(e.target === inv) inv.classList.remove('show'); });
+
+  // Payout receipt mockup — populated per deal; replace with your receipt PDF endpoint
+  var rcpt = document.getElementById('rcpt-overlay');
+  function openReceipt(d){
+    document.getElementById('r-deal').textContent = d.deal;
+    document.getElementById('r-ref').textContent = d.ref;
+    document.getElementById('r-date').textContent = d.date;
+    document.getElementById('r-payref').textContent = d.payref;
+    document.getElementById('r-amount').textContent = 'AED ' + d.amount;
+    rcpt.classList.add('show');
+  }
+  document.getElementById('close-rcpt').addEventListener('click', function(){ rcpt.classList.remove('show'); });
+  rcpt.addEventListener('click', function(e){ if(e.target === rcpt) rcpt.classList.remove('show'); });
+
+  // Esc closes any open overlay
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ stmt.classList.remove('show'); policy.classList.remove('show'); inv.classList.remove('show'); rcpt.classList.remove('show'); }
+  });
+
+  // Commission policy mockup — replace with your signed agreement PDF when ready
+  var policy = document.getElementById('policy-overlay');
+  document.getElementById('open-policy').addEventListener('click', function(e){ e.preventDefault(); policy.classList.add('show'); });
+  document.getElementById('close-policy').addEventListener('click', function(){ policy.classList.remove('show'); });
+  policy.addEventListener('click', function(e){ if(e.target === policy) policy.classList.remove('show'); });
+</script>
+</body>
+</html>

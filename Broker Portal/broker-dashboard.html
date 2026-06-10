@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Dashboard — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / INSIDE VIEW (DASHBOARD)
+  ------------------------------------------------------------
+  DEVELOPER NOTES
+  1. Built without sight of the current inside view — this is
+     the proposed branded layout. All data below is sample
+     placeholder data; bind your real values (KPIs, inventory
+     rows, announcements) where marked "DATA".
+  2. Nav items are anchors — point them at your existing
+     portal routes.
+  3. Same brand tokens / fonts as broker-login.html.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c;
+    --rak-terracotta:#af5f46;
+    --rak-powder:#bfd2e4;
+    --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa;
+    --rak-white:#ffffff;
+    --rak-navy-10:rgba(5,28,44,.08);
+    --rak-navy-20:rgba(5,28,44,.2);
+    --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+
+  /* ---------- Top navigation ---------- */
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto;display:block} /* RAK emblem — sized to sit lightly in the bar */
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{
+    font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);
+    padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s ease,border-color .2s ease;
+  }
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px;
+  }
+  .user-name{font-family:var(--font-medium);font-size:13px}
+  .user-org{font-size:11px;color:var(--rak-navy-60)}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+
+  /* ---------- Welcome ---------- */
+  .welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:32px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .welcome .date{font-size:13px;color:var(--rak-navy-60)}
+  .btn{
+    display:inline-block;padding:0 25px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:11px;
+    text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-navy);
+    font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap;
+  }
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+  .btn.ghost{background:transparent;color:var(--rak-navy)}
+  .btn.ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+
+  /* ---------- KPI cards ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+  .kpi{background:var(--rak-white);padding:24px;border:1px solid var(--rak-navy-10);border-top:3px solid var(--rak-powder)}
+  .kpi:nth-child(2){border-top-color:var(--rak-sage)}
+  .kpi:nth-child(3){border-top-color:var(--rak-terracotta)}
+  .kpi:nth-child(4){border-top-color:var(--rak-navy)}
+  .kpi .label{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .kpi .value{font-family:var(--font-display);font-size:34px;line-height:1.15em;margin-top:8px}
+  .kpi .delta{font-size:12px;color:var(--rak-navy-60);margin-top:4px}
+  .kpi .delta strong{color:var(--rak-terracotta);font-weight:normal;font-family:var(--font-medium)}
+
+  /* ---------- Two-column body ---------- */
+  .cols{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+
+  .card{background:var(--rak-white);border:1px solid var(--rak-navy-10)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--rak-navy-10);flex-wrap:wrap}
+  .card-head h2{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .card-head .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;
+    border-radius:50px;border:1px solid var(--rak-navy-20);background:transparent;color:var(--rak-navy-60);cursor:pointer;
+    transition:all .2s ease;
+  }
+  .chip:hover{border-color:var(--rak-navy);color:var(--rak-navy)}
+  .chip.active{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+  .inv-tabs{display:flex;border:1px solid var(--rak-navy-20);border-radius:50px;overflow:hidden}
+  .tabbtn{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:9px 18px;background:transparent;border:none;color:var(--rak-navy-60);cursor:pointer;transition:all .2s}
+  .tabbtn.active{background:var(--rak-navy);color:var(--rak-white)}
+  .inv-controls{padding:14px 24px 0;display:flex;gap:10px;flex-wrap:wrap}
+  .inv-controls select,.inv-controls input{flex:1;min-width:200px;height:40px;padding:0 12px;font-family:var(--font-body);font-size:13px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  .inv-controls select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23051c2c' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+  .inv-controls select:focus,.inv-controls input:focus{border-bottom-color:var(--rak-terracotta)}
+
+  /* ---------- Inventory table ---------- */
+  table{width:100%;border-collapse:collapse}
+  th{
+    font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);
+    text-align:left;padding:14px 24px;border-bottom:1px solid var(--rak-navy-10);white-space:nowrap;
+  }
+  td{padding:16px 24px;border-bottom:1px solid var(--rak-navy-10);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .15s ease}
+  tbody tr:hover{background:var(--rak-mist)}
+  td .proj{font-family:var(--font-medium);display:block}
+  td .loc{font-size:11px;color:var(--rak-navy-60)}
+  .status{
+    display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;
+    padding:5px 12px;border-radius:50px;
+  }
+  .status.available{background:#e9f0e9;color:#2e5238}
+  .status.low{background:#f6ece8;color:var(--rak-terracotta)}
+  .status.hold{background:var(--rak-mist);color:var(--rak-navy-60)}
+  .row-cta{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);white-space:nowrap}
+  .row-cta:hover{text-decoration:underline}
+  .card-foot{padding:16px 24px;text-align:right}
+  .card-foot a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy)}
+  .card-foot a:hover{color:var(--rak-terracotta)}
+
+  /* ---------- Sidebar ---------- */
+  .side .card{margin-bottom:24px}
+
+  .announce{padding:8px 24px 8px}
+  .announce article{padding:14px 0;border-bottom:1px solid var(--rak-navy-10)}
+  .announce article:last-child{border-bottom:none}
+  .announce time{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  .announce p{font-size:13px;margin-top:4px;line-height:1.45em}
+  .announce a{border-bottom:1px solid var(--rak-powder)}
+  .announce a:hover{color:var(--rak-terracotta);border-color:var(--rak-terracotta)}
+
+  /* WhatsApp channel card */
+  .wa-pad{padding:20px 24px}
+  .wa-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .wa-ico{flex:none;width:40px;height:40px;border-radius:50%;background:#e9f6ee;color:#1faa53;display:flex;align-items:center;justify-content:center}
+  .whats .t{font-family:var(--font-medium);font-size:13px;margin-bottom:3px}
+  .whats .s{font-size:12px;color:var(--rak-navy-60);line-height:1.5em}
+  .wa-btn{width:100%}
+
+  /* Support strip */
+  .support{
+    background:var(--rak-navy);color:var(--rak-white);padding:28px 24px;text-align:left;
+  }
+  .support .eyebrow{color:var(--rak-powder)}
+  .support h3{font-family:var(--font-display);font-weight:400;font-size:22px;margin:8px 0 6px}
+  .support p{font-size:12px;color:var(--rak-powder);margin-bottom:16px}
+  .support .btn{background:var(--rak-white);border-color:var(--rak-white);color:var(--rak-navy);min-width:0}
+  .support .btn:hover{background:transparent;color:var(--rak-white)}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:var(--rak-navy);color:var(--rak-white);font-family:var(--font-medium);font-size:12px;letter-spacing:.4px;padding:14px 24px;border-radius:50px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:60;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1024px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .nav a.active{background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);border-bottom:1px solid var(--rak-navy-10)}
+  }
+  @media (max-width:560px){
+    .kpis{grid-template-columns:1fr}
+    h1{font-size:28px}
+    .user-name,.user-org{display:none}
+    .brand img{height:28px}
+    .inv-controls select,.inv-controls input{font-size:16px} /* prevents iOS zoom-on-focus */
+    /* inventory table becomes stacked cards */
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{padding:14px 18px;border-bottom:1px solid var(--rak-navy-10)}
+    tr:last-child{border-bottom:none}
+    td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    td:first-child{display:block;margin-bottom:2px}
+    td::before{content:"";font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rak-navy-60)}
+    td:first-child::before{display:none}
+    td:nth-child(2)::before{content:"Property type"}
+    td:nth-child(3)::before{content:"Bedrooms"}
+    td:nth-child(4)::before{content:"Size (sq ft)"}
+    td:nth-child(5)::before{content:"Price (AED)"}
+    td:nth-child(6)::before{content:"Status"}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="#" class="active" aria-current="page">Dashboard</a>
+      <a href="broker-projects.html">Projects &amp; resources</a>
+      <a href="broker-leads.html">My leads</a>
+      <a href="broker-bookings.html">Bookings</a>
+      <a href="broker-commissions.html">Commissions</a>
+      <a href="broker-help.html">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <div>
+        <div class="user-name">Hydar A.</div>           <!-- DATA: broker name -->
+        <div class="user-org">Coastal Realty LLC</div>  <!-- DATA: agency -->
+      </div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button> <!-- TODO: call your sign-out endpoint first -->
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ============ WELCOME ============ -->
+  <div class="welcome">
+    <div>
+      <p class="eyebrow">Broker Portal</p>
+      <h1>Welcome back, Hydar</h1> <!-- DATA -->
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span class="date" id="today"></span>
+      <a class="btn" href="broker-leads.html#register">+ Register a lead</a>
+    </div>
+  </div>
+
+  <!-- ============ KPIs ============ -->
+  <section class="kpis" aria-label="Performance summary"> <!-- DATA: all values -->
+    <div class="kpi">
+      <p class="label">Active leads</p>
+      <p class="value">14</p>
+      <p class="delta"><strong>+3</strong> this week</p>
+    </div>
+    <div class="kpi">
+      <p class="label">Site visits booked</p>
+      <p class="value">5</p>
+      <p class="delta">next: 12 Jun, Mina sales centre</p>
+    </div>
+    <div class="kpi">
+      <p class="label">Units reserved</p>
+      <p class="value">3</p>
+      <p class="delta">2 pending SPA signature</p>
+    </div>
+    <div class="kpi">
+      <p class="label">Commission YTD</p>
+      <p class="value">AED 226k</p>
+      <p class="delta"><strong>AED 82k</strong> pending payout</p>
+    </div>
+  </section>
+
+  <div class="cols">
+
+    <!-- ============ AVAILABLE INVENTORY ============ -->
+    <section class="card" aria-label="Available inventory">
+      <div class="card-head">
+        <h2>Available inventory</h2>
+        <div class="inv-tabs" role="tablist" aria-label="Inventory view">
+          <button class="tabbtn active" id="tab-project" type="button" role="tab" aria-selected="true">By project</button>
+          <button class="tabbtn" id="tab-unit" type="button" role="tab" aria-selected="false">Unit search</button>
+        </div>
+      </div>
+      <div class="inv-controls">
+        <!-- Select scales to a growing portfolio & sub-projects, grouped by destination -->
+        <!-- Two masterplans: Mina & The Strand — districts grouped beneath each -->
+        <select id="inv-project" aria-label="Select project">
+          <option value="">All projects — both masterplans</option>
+          <optgroup label="Mina — Downtown Mina">
+            <option>Nura</option><option>Solera</option>
+          </optgroup>
+          <optgroup label="Mina — Raha Island">
+            <option>Mirasol</option><option>Mirasol II</option><option>Skai</option>
+          </optgroup>
+          <optgroup label="Mina — Hayat Island">
+            <option>Anantara Residences</option><option>Enta Mina</option><option>Quattro Del Mar</option><option>Cape Hayat</option><option>Beach House</option>
+          </optgroup>
+          <optgroup label="The Strand — Marjan Beach">
+            <option>Lunara</option>
+          </optgroup>
+        </select>
+        <input type="search" id="inv-unit" placeholder="Search unit no. — e.g. N-1204" aria-label="Search by unit number" style="display:none">
+        <select id="inv-type" aria-label="Property type">
+          <option value="">Type — any</option>
+          <option>Apartment</option><option>Villa</option><option>Penthouse</option><option>Beach Home</option>
+        </select>
+        <select id="inv-br" aria-label="Bedrooms">
+          <option value="">Bedrooms — any</option>
+          <option value="0">Studio</option><option value="1">1BR</option><option value="2">2BR</option><option value="3">3BR</option><option value="4">4BR+</option>
+        </select>
+        <select id="inv-sqft" aria-label="Minimum size">
+          <option value="">Size — any</option>
+          <option value="500">500+ sq ft</option><option value="1000">1,000+ sq ft</option><option value="1500">1,500+ sq ft</option><option value="2500">2,500+ sq ft</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table> <!-- DATA: bind inventory rows -->
+          <thead>
+            <tr>
+              <th>Project / Unit</th><th>Property type</th><th>Bedrooms</th><th>Size (sq ft)</th><th>Price (AED)</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-type="Apartment" data-br="1" data-sqft="812">
+              <td><span class="proj">Nura — N-1204</span><span class="loc">Downtown Mina</span></td>
+              <td>Apartment</td><td>1BR</td><td>812</td><td>1,420,000</td>
+              <td><span class="status available">Available</span></td>
+              <td><a class="row-cta" href="broker-bookings.html#new">Reserve</a></td>
+            </tr>
+            <tr data-type="Apartment" data-br="2" data-sqft="1288">
+              <td><span class="proj">Mirasol II — M2-0703</span><span class="loc">Mina, Raha Island</span></td>
+              <td>Apartment</td><td>2BR</td><td>1,288</td><td>2,150,000</td>
+              <td><span class="status available">Available</span></td>
+              <td><a class="row-cta" href="broker-bookings.html#new">Reserve</a></td>
+            </tr>
+            <tr data-type="Apartment" data-br="0" data-sqft="486">
+              <td><span class="proj">Solera — S-2106</span><span class="loc">Downtown Mina</span></td>
+              <td>Apartment</td><td>Studio</td><td>486</td><td>880,000</td>
+              <td><span class="status low">2 left</span></td>
+              <td><a class="row-cta" href="broker-bookings.html#new">Reserve</a></td>
+            </tr>
+            <tr data-type="Villa" data-br="3" data-sqft="2940">
+              <td><span class="proj">Anantara Residences — A-0502</span><span class="loc">Hayat Island, Mina</span></td>
+              <td>Sky Villa</td><td>3BR</td><td>2,940</td><td>6,800,000</td>
+              <td><span class="status available">Available</span></td>
+              <td><a class="row-cta" href="broker-bookings.html#new">Reserve</a></td>
+            </tr>
+            <tr data-type="Apartment" data-br="2" data-sqft="1176">
+              <td><span class="proj">Skai — SK-1801</span><span class="loc">Harbour District, Raha Island</span></td>
+              <td>Apartment</td><td>2BR</td><td>1,176</td><td>1,960,000</td>
+              <td><span class="status hold">On hold</span></td>
+              <td><a class="row-cta" href="#" onclick="showToast('Added to the SK-1801 waitlist — we’ll notify you if the hold lapses.');return false;">Join waitlist</a></td>
+            </tr>
+            <tr data-type="Apartment" data-br="1" data-sqft="798">
+              <td><span class="proj">Enta Mina — E-0904</span><span class="loc">Hayat Island, Mina</span></td>
+              <td>Apartment</td><td>1BR</td><td>798</td><td>1,310,000</td>
+              <td><span class="status available">Available</span></td>
+              <td><a class="row-cta" href="broker-bookings.html#new">Reserve</a></td>
+            </tr>
+            <tr id="inv-empty" style="display:none"><td colspan="7" style="color:var(--rak-navy-60)">No units match your filters — try widening the search.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot"><a href="broker-projects.html">View full inventory &rarr;</a></div>
+    </section>
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="side">
+
+      <section class="card" aria-label="Announcements">
+        <div class="card-head"><h2>Announcements</h2></div>
+        <div class="announce"> <!-- DATA: bind announcements -->
+          <article>
+            <time>13 May 2026</time>
+            <p>Q1 2026 results: RAK Properties advances on key projects across the planned pipeline. <a href="https://www.rakproperties.ae/news/" target="_blank" rel="noopener">Read more</a></p>
+          </article>
+          <article>
+            <time>27 Feb 2026</time>
+            <p>Sales open for <strong>Lunara on The Strand</strong> — a new destination community at Marjan Beach. Marketing kit now in your resources.</p>
+          </article>
+          <article>
+            <time>Ongoing</time>
+            <p>Broker roadshow: book your clients for the Mina sales centre open house, Fridays 10am–6pm.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="card whats" aria-label="Partner WhatsApp channel">
+        <div class="wa-pad">
+          <div class="wa-row">
+            <span class="wa-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2 0 1.3.9 2.6 1.1 2.8.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>
+            </span>
+            <div>
+              <p class="t">Partner WhatsApp channel</p>
+              <p class="s">Launches, price updates and broker news — straight to your phone, as they happen.</p>
+            </div>
+          </div>
+          <a class="btn wa-btn" href="#" onclick="showToast('The channel invite will be linked here — meanwhile, ask broker relations to add you (toll free 800 4020).');return false;">Join the channel</a> <!-- TODO: replace href with your official WhatsApp channel invite link -->
+        </div>
+      </section>
+
+      <section class="support">
+        <p class="eyebrow">We’re here to help</p>
+        <h3>Broker relations team</h3>
+        <p>Toll free <b style="font-family:var(--font-medium);font-weight:normal">800 4020</b> · +971 7 244 4432<br>Sun–Thu, 9am–6pm GST</p> <!-- DATA: add your broker-relations email -->
+        <a class="btn" href="https://www.rakproperties.ae/contact" target="_blank" rel="noopener">Contact us</a>
+      </section>
+
+    </aside>
+  </div>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved &middot; <a href="https://www.rakproperties.ae/disclaimer/" style="color:inherit">Disclaimer</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Toast feedback for demo actions
+  var toastTimer;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  // Live date
+  document.getElementById('today').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // DEMO: greet with the name used at sign-in (replace with your session data)
+  try{
+    var n = localStorage.getItem('brokerFirstName');
+    if(n){
+      n = n.charAt(0).toUpperCase() + n.slice(1);
+      document.querySelector('.welcome h1').textContent = 'Welcome back, ' + n;
+    }
+  }catch(e){}
+
+  // Inventory tabs: By project (select menu) / Unit search (by unit number)
+  var tabP = document.getElementById('tab-project'), tabU = document.getElementById('tab-unit');
+  var selP = document.getElementById('inv-project'), inpU = document.getElementById('inv-unit');
+  function filterInv(){
+    var unitMode = tabU.classList.contains('active');
+    var proj = selP.value.toLowerCase();
+    var q = inpU.value.trim().toLowerCase();
+    var type = document.getElementById('inv-type').value;
+    var br = document.getElementById('inv-br').value;
+    var minS = parseInt(document.getElementById('inv-sqft').value, 10) || 0;
+    var visible = 0;
+    document.querySelectorAll('tbody tr:not(#inv-empty)').forEach(function(row){
+      var name = row.querySelector('.proj').textContent.toLowerCase();
+      var rowProj = name.split(' — ')[0]; // exact project match — "Mirasol" must not catch "Mirasol II"
+      var okTab = unitMode ? (!q || name.indexOf(q) !== -1) : (!proj || rowProj === proj);
+      var okType = !type || row.getAttribute('data-type') === type;
+      var rowBr = parseInt(row.getAttribute('data-br'), 10);
+      var okBr = br === '' || (br === '4' ? rowBr >= 4 : rowBr === parseInt(br, 10));
+      var okSize = (parseInt(row.getAttribute('data-sqft'), 10) || 0) >= minS;
+      var show = okTab && okType && okBr && okSize;
+      row.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    document.getElementById('inv-empty').style.display = visible ? 'none' : '';
+  }
+  function setTab(unitMode){
+    tabP.classList.toggle('active', !unitMode);
+    tabU.classList.toggle('active', unitMode);
+    tabP.setAttribute('aria-selected', !unitMode);
+    tabU.setAttribute('aria-selected', unitMode);
+    selP.style.display = unitMode ? 'none' : '';
+    inpU.style.display = unitMode ? '' : 'none';
+    if(unitMode) inpU.focus();
+    filterInv();
+  }
+  tabP.addEventListener('click', function(){ setTab(false); });
+  tabU.addEventListener('click', function(){ setTab(true); });
+  selP.addEventListener('change', filterInv);
+  inpU.addEventListener('input', filterInv);
+  ['inv-type','inv-br','inv-sqft'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', filterInv);
+  });
+
+  // Mobile menu
+  var burger = document.getElementById('burger'), nav = document.getElementById('portal-nav');
+  burger.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+</script>
+</body>
+</html>

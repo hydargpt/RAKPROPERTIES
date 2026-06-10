@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Projects &amp; Resources — Broker Portal | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / PROJECTS & RESOURCES
+  ------------------------------------------------------------
+  Listing grid mirrors rakproperties.ae/our-properties/ ;
+  detail view mirrors the project pages (e.g. /nura/) with a
+  broker MARKETING TOOLKIT section per project.
+
+  DEVELOPER NOTES
+  1. All projects live in the PROJECTS array in the <script>
+     at the bottom — bind it to your CMS/API. Each toolkit
+     item has a `url`; items with url:"#" are placeholders —
+     attach your asset URLs (marked TODO).
+  2. Nura's factsheet/brochure/floorplans use the real public
+     PDFs from rakproperties.ae as working examples.
+  3. Images are hotlinked from the main site CDN.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c;
+    --rak-terracotta:#af5f46;
+    --rak-powder:#bfd2e4;
+    --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa;
+    --rak-white:#ffffff;
+    --rak-navy-10:rgba(5,28,44,.08);
+    --rak-navy-20:rgba(5,28,44,.2);
+    --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:14px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+  a{text-decoration:none;color:inherit}
+  img{display:block}
+
+  /* ---------- Top navigation (shared with dashboard) ---------- */
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-10);position:sticky;top:0;z-index:20}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:36px;height:74px}
+  .brand{display:flex;align-items:center}
+  .brand img{height:34px;width:auto} /* RAK emblem — sized to sit lightly in the bar */
+  .brand .wordmark{display:none;font-family:var(--font-display);font-size:19px;line-height:1;color:var(--rak-navy);letter-spacing:.5px}
+  .brand .wordmark small{display:block;font-family:var(--font-medium);font-size:8px;letter-spacing:3px;margin-top:3px}
+  .brand.text-logo img{display:none}
+  .brand.text-logo .wordmark{display:block}
+  .nav{display:flex;gap:26px;flex:1}
+  .nav a{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);padding:27px 0 24px;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+  .nav a:hover{color:var(--rak-navy)}
+  .nav a.active{color:var(--rak-navy);border-bottom-color:var(--rak-terracotta)}
+  .user-area{display:flex;align-items:center;gap:16px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--rak-navy);color:var(--rak-white);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:13px;letter-spacing:1px}
+  .logout{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);border:none;background:none;cursor:pointer}
+  .logout:hover{color:var(--rak-terracotta)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{display:block;width:22px;height:2px;background:var(--rak-navy);transition:transform .25s,opacity .25s}
+  .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+  .eyebrow{font-family:var(--font-medium);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1.1em;text-transform:capitalize;margin-top:10px}
+  .lead{color:var(--rak-navy-60);max-width:660px;margin-top:8px}
+
+  .btn{display:inline-block;padding:0 25px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:11px;text-transform:uppercase;min-width:140px;height:40px;line-height:38px;border-radius:50px;border:2px solid var(--rak-navy);font-family:var(--font-medium);letter-spacing:1px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+  .btn.ghost{background:transparent;color:var(--rak-navy)}
+  .btn.ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+
+  /* ---------- Filter bar (site's FIND A PROPERTY pattern) ---------- */
+  .filterbar{background:var(--rak-white);border:1px solid var(--rak-navy-10);padding:18px 24px;margin:28px 0 30px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .filterbar .label{font-family:var(--font-medium);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--rak-navy-60);margin-right:6px}
+  .chip{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:8px 16px;border-radius:50px;border:1px solid var(--rak-navy-20);background:transparent;color:var(--rak-navy-60);cursor:pointer;transition:all .2s}
+  .chip:hover{border-color:var(--rak-navy);color:var(--rak-navy)}
+  .chip.active{background:var(--rak-navy);border-color:var(--rak-navy);color:var(--rak-white)}
+  .search{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .search input{height:38px;width:220px;padding:0 16px;font-family:var(--font-body);font-size:13px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  .search input:focus{border-bottom-color:var(--rak-terracotta)}
+
+  /* ---------- Listing grid (our-properties card pattern) ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .pcard{background:var(--rak-white);border:1px solid var(--rak-navy-10);cursor:pointer;transition:box-shadow .25s ease,transform .25s ease;overflow:hidden}
+  .pcard:hover{box-shadow:0 14px 34px rgba(5,28,44,.14);transform:translateY(-3px)}
+  .pcard .img{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,var(--rak-navy) 0%,#0d3550 60%,var(--rak-terracotta) 130%)}
+  .pcard .img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+  .pcard:hover .img img{transform:scale(1.05)}
+  .pcard .img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--rak-powder);font-family:var(--font-display);font-size:40px}
+  .tag{position:absolute;top:14px;left:14px;font-family:var(--font-medium);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 13px;border-radius:50px;background:var(--rak-white);color:var(--rak-navy)}
+  .tag.new{background:var(--rak-terracotta);color:var(--rak-white)}
+  .pcard .body{padding:18px 20px 20px}
+  .pcard h3{font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.15em;text-transform:capitalize}
+  .pcard .loc{font-size:12px;color:var(--rak-navy-60);margin-top:3px}
+  .pcard .meta{display:flex;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rak-navy-10);font-size:11px;color:var(--rak-navy-60);flex-wrap:wrap}
+  .pcard .meta b{font-family:var(--font-medium);font-weight:normal;color:var(--rak-navy)}
+  .pcard .kit{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);margin-top:14px;display:inline-block}
+  .empty{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--rak-navy-60)}
+
+  /* ---------- Detail view (project page pattern) ---------- */
+  .detail{display:none}
+  .detail.show{display:block}
+  .listing.hide{display:none}
+  .back{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);background:none;border:none;cursor:pointer;margin-bottom:22px}
+  .back:hover{color:var(--rak-terracotta)}
+
+  .d-hero{position:relative;background:var(--rak-navy);overflow:hidden;min-height:300px;display:flex;align-items:flex-end}
+  .d-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+  .d-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(10deg,rgba(5,28,44,.9) 0%,rgba(5,28,44,.25) 60%,rgba(5,28,44,.05) 100%)}
+  .d-hero .inner{position:relative;z-index:2;padding:48px 40px;color:var(--rak-white)}
+  .d-hero .eyebrow{color:var(--rak-powder)}
+  .d-hero h2{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1.05em;margin-top:8px}
+  .d-hero .statusline{margin-top:10px;font-size:13px;color:var(--rak-powder)}
+
+  /* Key facts strip (Nura page pattern) */
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);background:var(--rak-white);border:1px solid var(--rak-navy-10);border-top:none}
+  .fact{padding:20px 24px;border-right:1px solid var(--rak-navy-10)}
+  .fact:nth-child(4n){border-right:none}
+  .fact .k{font-family:var(--font-medium);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .fact .v{font-family:var(--font-display);font-size:19px;margin-top:5px;line-height:1.2em}
+
+  .d-cols{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:24px;align-items:start}
+  .card{background:var(--rak-white);border:1px solid var(--rak-navy-10)}
+  .card-head{padding:20px 24px;border-bottom:1px solid var(--rak-navy-10);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .card-head h3{font-family:var(--font-medium);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .card .pad{padding:24px}
+  .about p{color:var(--rak-navy-60);line-height:1.65em}
+  .about .dname{font-family:var(--font-display);font-size:24px;line-height:1.25em;margin-bottom:12px;color:var(--rak-navy)}
+
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:24px}
+  .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;cursor:pointer;transition:opacity .2s}
+  .gallery img:hover{opacity:.85}
+
+  /* ---------- Unit inventory table ---------- */
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60);text-align:left;padding:13px 24px;border-bottom:1px solid var(--rak-navy-10);white-space:nowrap}
+  td{padding:14px 24px;border-bottom:1px solid var(--rak-navy-10);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--rak-mist)}
+  td .u{font-family:var(--font-medium)}
+  .status{display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:50px;white-space:nowrap}
+  .status.available{background:#e9f0e9;color:#2e5238}
+  .status.low{background:#f6ece8;color:var(--rak-terracotta)}
+  .status.hold{background:var(--rak-mist);color:var(--rak-navy-60)}
+  .row-cta{font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-terracotta);white-space:nowrap}
+  .row-cta:hover{text-decoration:underline}
+  .count-chip{font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .unit-filters{display:flex;gap:10px;padding:14px 24px 0;flex-wrap:wrap}
+  .unit-filters input[type=search],.unit-filters select{flex:1;min-width:140px;height:40px;padding:0 12px;font-family:var(--font-body);font-size:13px;color:var(--rak-navy);background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;transition:border-color .2s}
+  .unit-filters select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23051c2c' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+  .unit-filters input:focus,.unit-filters select:focus{border-bottom-color:var(--rak-terracotta)}
+
+  /* ---------- Construction updates (site pattern) ---------- */
+  .cu-months{display:flex;gap:8px;flex-wrap:wrap;padding:18px 24px 0}
+  .cu-body{padding:20px 24px 24px}
+  .cu-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .cu-row .lbl{flex:0 0 130px;font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy-60)}
+  .cu-row .bar{flex:1;height:8px;background:var(--rak-mist);border-radius:8px;overflow:hidden}
+  .cu-row .bar i{display:block;height:100%;background:var(--rak-navy);border-radius:8px;transition:width .5s ease}
+  .cu-row.overall .bar i{background:var(--rak-terracotta)}
+  .cu-row.overall .lbl{color:var(--rak-navy)}
+  .cu-row .pct{flex:0 0 60px;text-align:right;font-family:var(--font-display);font-size:16px}
+  .cu-row.overall .pct{font-size:20px;color:var(--rak-terracotta)}
+  .cu-video{margin-top:18px}
+  .cu-video iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+  .cu-thumb{position:relative;display:block;width:100%;padding:0;border:0;background:var(--rak-navy);cursor:pointer;aspect-ratio:16/9;overflow:hidden}
+  .cu-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:opacity .2s ease}
+  .cu-thumb:hover img{opacity:1}
+  .cu-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:var(--rak-terracotta);display:flex;align-items:center;justify-content:center;transition:background .2s ease;box-shadow:0 8px 24px rgba(5,28,44,.35)}
+  .cu-play::after{content:"";width:0;height:0;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent var(--rak-white);margin-left:4px}
+  .cu-thumb:hover .cu-play{background:var(--rak-navy)}
+  .cu-caption{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 12px;background:linear-gradient(transparent,rgba(5,28,44,.75));color:var(--rak-white);font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;text-align:left}
+  .cu-empty{color:var(--rak-navy-60);font-size:13px}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);background:var(--rak-navy);color:var(--rak-white);font-family:var(--font-medium);font-size:12px;letter-spacing:.4px;padding:14px 24px;border-radius:50px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:60;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Marketing toolkit ---------- */
+  .kit-list{padding:8px 0}
+  .kit-item{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--rak-navy-10)}
+  .kit-item:last-child{border-bottom:none}
+  .kit-ico{flex:none;width:40px;height:40px;border-radius:50%;background:var(--rak-mist);display:flex;align-items:center;justify-content:center;font-family:var(--font-medium);font-size:8.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--rak-terracotta);border:1px solid var(--rak-navy-10)}
+  .kit-item .t{font-family:var(--font-medium);font-size:13px}
+  .kit-item .s{font-size:11px;color:var(--rak-navy-60)}
+  .kit-item .dl{margin-left:auto;font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy);white-space:nowrap;border-bottom:1px solid var(--rak-powder);padding-bottom:1px}
+  .kit-item .dl:hover{color:var(--rak-terracotta);border-color:var(--rak-terracotta)}
+  .kit-item.soon{opacity:.55}
+  .kit-item.soon .dl{border:none;color:var(--rak-navy-60);cursor:default}
+  .kit-foot{padding:16px 24px;border-top:1px solid var(--rak-navy-10)}
+  .kit-foot .btn{width:100%}
+  .side-cta{margin-top:20px;background:var(--rak-navy);color:var(--rak-white);padding:26px 24px}
+  .side-cta .eyebrow{color:var(--rak-powder)}
+  .side-cta h4{font-family:var(--font-display);font-weight:400;font-size:21px;margin:8px 0 6px}
+  .side-cta p{font-size:12px;color:var(--rak-powder);margin-bottom:16px}
+  .side-cta .btn{background:var(--rak-white);border-color:var(--rak-white);color:var(--rak-navy);min-width:0}
+  .side-cta .btn:hover{background:transparent;color:var(--rak-white)}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+
+  @media (max-width:1024px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .d-cols{grid-template-columns:1fr}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .fact:nth-child(2n){border-right:none}
+    .burger{display:flex}
+    .nav{display:none;position:absolute;top:74px;left:0;right:0;background:var(--rak-white);flex-direction:column;gap:0;border-bottom:1px solid var(--rak-navy-10);box-shadow:0 16px 30px rgba(5,28,44,.12)}
+    .nav.open{display:flex}
+    .nav a{padding:15px 24px;border-bottom:1px solid var(--rak-navy-10)}
+    .nav a.active{background:var(--rak-mist);border-left:3px solid var(--rak-terracotta);border-bottom:1px solid var(--rak-navy-10)}
+  }
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:28px}
+    .d-hero h2{font-size:32px}
+    .d-hero .inner{padding:32px 22px}
+    .search{margin-left:0;width:100%}
+    .search input{width:100%;font-size:16px} /* 16px prevents iOS zoom-on-focus */
+    .brand img{height:28px}
+    .cu-row .lbl{flex-basis:96px}
+    /* units table becomes stacked cards */
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{padding:14px 18px;border-bottom:1px solid var(--rak-navy-10)}
+    tr:last-child{border-bottom:none}
+    td{border:none;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    td:first-child{display:block;font-family:var(--font-medium);font-size:14px;margin-bottom:2px}
+    td::before{content:"";font-family:var(--font-medium);font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rak-navy-60)}
+    td:first-child::before{display:none}
+    td:nth-child(2)::before{content:"Type"}
+    td:nth-child(3)::before{content:"Size (sq ft)"}
+    td:nth-child(4)::before{content:"Price (AED)"}
+    td:nth-child(5)::before{content:"Status"}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="broker-dashboard.html" aria-label="RAK Properties — Broker Portal">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" data-cdn="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg" onerror="if(this.dataset.cdn){this.src=this.dataset.cdn;delete this.dataset.cdn;}else{this.parentNode.classList.add('text-logo');}">
+      <span class="wordmark" aria-hidden="true">RAK<small>PROPERTIES</small></span>
+    </a>
+    <nav class="nav" id="portal-nav" aria-label="Portal">
+      <a href="broker-dashboard.html">Dashboard</a>
+      <a href="#" class="active" aria-current="page">Projects &amp; resources</a>
+      <a href="broker-leads.html">My leads</a>
+      <a href="broker-bookings.html">Bookings</a>
+      <a href="broker-commissions.html">Commissions</a>
+      <a href="broker-help.html">Help</a>
+    </nav>
+    <div class="user-area">
+      <div class="avatar" aria-hidden="true">HA</div>
+      <button class="logout" type="button" onclick="location.href='broker-login.html'">Log out</button> <!-- TODO: call your sign-out endpoint first -->
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="portal-nav"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ================= LISTING VIEW ================= -->
+  <section class="listing" id="listing">
+    <p class="eyebrow">Broker Portal — Resources</p>
+    <h1>Projects &amp; marketing toolkits</h1>
+    <p class="lead">Everything you need to bring each community to your clients — live availability, brochures, factsheets, floor plans and construction progress, project by project.</p>
+
+    <div class="filterbar">
+      <span class="label">Masterplan</span>
+      <button class="chip mp active" data-mp="all" type="button">All</button>
+      <button class="chip mp" data-mp="Mina" type="button">Mina</button>
+      <button class="chip mp" data-mp="The Strand" type="button">The Strand</button>
+      <span class="label" style="margin-left:8px">District</span>
+      <button class="chip dist active" data-filter="all" type="button">All</button>
+      <button class="chip dist" data-filter="Downtown Mina" type="button">Downtown Mina</button>
+      <button class="chip dist" data-filter="Raha Island" type="button">Raha Island</button>
+      <button class="chip dist" data-filter="Hayat Island" type="button">Hayat Island</button>
+      <button class="chip dist" data-filter="Marjan" type="button">Marjan Beach</button>
+      <div class="search"><input type="search" id="q" placeholder="Search projects or units…" aria-label="Search projects"></div>
+    </div>
+
+    <div class="grid" id="grid"><!-- cards rendered by JS --></div>
+  </section>
+
+  <!-- ================= DETAIL VIEW ================= -->
+  <section class="detail" id="detail" aria-live="polite">
+    <button class="back" type="button" onclick="closeDetail()">&larr; All projects &amp; resources</button>
+
+    <div class="d-hero" id="d-hero">
+      <img id="d-img" src="" alt="" onerror="this.style.display='none'">
+      <div class="inner">
+        <p class="eyebrow" id="d-loc"></p>
+        <h2 id="d-name"></h2>
+        <p class="statusline" id="d-statusline"></p>
+      </div>
+    </div>
+
+    <div class="facts" id="d-facts"><!-- facts rendered by JS --></div>
+
+    <div class="d-cols">
+      <div>
+        <div class="card about">
+          <div class="card-head"><h3>Overview</h3><a class="btn ghost" id="d-site" href="#" target="_blank" rel="noopener" style="min-width:0;height:34px;line-height:31px;padding:0 18px;font-size:10px">View public page</a></div>
+          <div class="pad">
+            <p class="dname" id="d-tagline"></p>
+            <p id="d-desc"></p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:24px" id="inventory">
+          <div class="card-head"><h3>Available units</h3><span class="count-chip" id="d-unit-count"></span></div>
+          <div class="unit-filters" id="unit-filters">
+            <input type="search" id="uf-q" placeholder="Unit no. — e.g. N-1204" aria-label="Search by unit number">
+            <select id="uf-bed" aria-label="Bedrooms">
+              <option value="">Bedrooms — any</option>
+              <option value="0">Studio</option><option value="1">1BR</option><option value="2">2BR</option><option value="3">3BR</option><option value="4">4BR+</option>
+            </select>
+            <select id="uf-sqft" aria-label="Minimum size">
+              <option value="">Size — any</option>
+              <option value="500">500+ sq ft</option><option value="1000">1,000+ sq ft</option><option value="1500">1,500+ sq ft</option><option value="2500">2,500+ sq ft</option>
+            </select>
+            <select id="uf-price" aria-label="Maximum price">
+              <option value="">Price — any</option>
+              <option value="1000000">Up to 1M</option><option value="2000000">Up to 2M</option><option value="4000000">Up to 4M</option><option value="7000000">Up to 7M</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto">
+            <table aria-label="Available units"> <!-- DATA: bind live inventory -->
+              <thead><tr><th>Unit</th><th>Type</th><th>Size (sq ft)</th><th>Price (AED)</th><th>Status</th><th></th></tr></thead>
+              <tbody id="d-units"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px">
+          <div class="card-head"><h3>Gallery &amp; renders</h3><span style="font-size:11px;color:var(--rak-navy-60)">Click to open full size</span></div>
+          <div class="gallery" id="d-gallery"></div>
+        </div>
+
+        <div class="card" style="margin-top:24px" id="construction">
+          <div class="card-head"><h3>Construction updates</h3><span class="count-chip" id="cu-date"></span></div>
+          <div class="cu-months" id="cu-months"></div>
+          <div class="cu-body" id="cu-body"></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <div class="card-head"><h3>Marketing toolkit</h3></div>
+          <div class="kit-list" id="d-kit"></div>
+          <div class="kit-foot"><button class="btn" type="button" id="d-kit-all">Download full kit (.zip)</button></div>
+        </div>
+        <div class="side-cta">
+          <p class="eyebrow">Have a client for this project?</p>
+          <h4 id="d-cta-name">Register a lead</h4>
+          <p>Protect your commission — register your client before the site visit.</p>
+          <a class="btn" href="broker-leads.html#register">+ Register a lead</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved &middot; <a href="https://www.rakproperties.ae/disclaimer/" style="color:inherit">Disclaimer</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   PROJECT DATA — bind to your CMS / API.
+   Toolkit items with url:"#" are placeholders (TODO: attach assets).
+   Nura uses the real public PDFs from rakproperties.ae as examples.
+===================================================================== */
+var CDN = "https://www.rakproperties.ae/wp-content/uploads/";
+var PROJECTS = [
+  {
+    id:"nura", name:"Nura", loc:"Downtown Mina", area:"Downtown Mina", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/11/nura-4_4_1.webp",
+    site:"https://www.rakproperties.ae/our-properties/nura/",
+    units:[ /* DATA: bind live inventory */
+      {u:"N-1204", t:"1BR Apartment", s:"812", p:"1,420,000", st:"available"},
+      {u:"N-0712", t:"1BR Apartment", s:"798", p:"1,395,000", st:"hold"},
+      {u:"N-2003", t:"2BR Apartment", s:"1,304", p:"2,210,000", st:"available"},
+      {u:"N-2410", t:"3BR Apartment", s:"1,860", p:"3,140,000", st:"available"},
+      {u:"N-PH01", t:"4BR Penthouse", s:"2,754", p:"6,400,000", st:"low", note:"1 left"}
+    ],
+    tagline:"A refined residential address shaped by light, rhythm and harbour calm",
+    desc:"Positioned along Mina’s vibrant new boulevard, Nura blends the calm of the waterfront with the energy of urban island living — refined interiors, crafted amenities and five distinct views across park, sea, harbour, skyline and boulevard.",
+    facts:[["Status","In-progress"],["Total units","312"],["Unit types","Studio – 4BR Penthouse"],["Size (sq ft)","375 – 2,754"],["Completion","Q1 2029"],["Property type","Apartments"],["Views","Park · Sea · Harbour"],["Units available","Contact us"]],
+    gallery:[CDN+"2025/11/nura-1.webp", CDN+"2025/11/nura-5_5_1.webp", CDN+"2025/11/nura-7_7_1.webp", CDN+"2025/11/nura-9_9_1.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/12/NURA-BROCHURE_final.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/11/Nura-Factsheet_new.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2025/11/Nura-Floorplans_new.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"},   /* TODO */
+      {t:"Payment plan", s:"PDF · current offer", ico:"PDF", url:"#"},                  /* TODO */
+      {t:"Project film", s:"MP4 · 60s cut", ico:"MP4", url:"#"}                          /* TODO */
+    ]
+  },
+  {
+    id:"mirasol-ii", name:"Mirasol II", loc:"Raha Island, Mina", area:"Raha Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/09/Untitled-197.png",
+    site:"https://www.rakproperties.ae/our-properties/mirasol-ii/",
+    units:[ /* DATA */
+      {u:"M2-0703", t:"2BR Apartment", s:"1,288", p:"2,150,000", st:"available"},
+      {u:"M2-0404", t:"1BR Apartment", s:"842", p:"1,480,000", st:"available"},
+      {u:"M2-1102", t:"3BR Apartment", s:"1,742", p:"2,890,000", st:"low", note:"2 left"}
+    ],
+    tagline:"Resort Inspired Residences",
+    desc:"Set in Mina’s North Harbour, moments from Downtown Mina, Mirasol II gathers studios, apartments, duplexes and panoramic penthouses around an easy, resort-style way of living by the marina and shoreline.",
+    facts:[["Status","In-progress"],["Total units","280"],["Unit types","Studio – 3BR Duplex & PH"],["Size (sq ft)","390 – 3,742"],["Completion","Q3 2028"],["Property type","Apartments"],["Amenities","Oasis Pool · Open-Air Cinema"],["Destination","North Harbour, Mina"]],
+    gallery:[CDN+"2025/09/Mirasol-II_9.jpg", CDN+"2025/09/Mirasol-II_7.jpg", CDN+"2025/09/Mirasol-II_6.jpg", CDN+"2025/09/Mirasol-II_5.jpg"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/09/Brochure_Mirasol-by-RAK-Properties_min.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/09/Factsheet_-Mirasol-II-by-RAK-Properties.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2025/09/Mirasol-II-Floorplans-1.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"},   /* TODO */
+      {t:"Payment plan", s:"PDF · current offer", ico:"PDF", url:"#"}                   /* TODO */
+    ]
+  },
+  {
+    id:"mirasol", name:"Mirasol", loc:"Raha Island, Mina", area:"Raha Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/01/mirasol_header.webp",
+    site:"https://www.rakproperties.ae/our-properties/mirasol/",
+    units:[ /* DATA */
+      {u:"M-0903", t:"1BR Apartment", s:"818", p:"1,460,000", st:"available"},
+      {u:"M-1206", t:"2BR Apartment", s:"1,265", p:"2,080,000", st:"available"},
+      {u:"M-PH02", t:"3BR Penthouse", s:"3,925", p:"5,900,000", st:"low", note:"1 left"}
+    ],
+    tagline:"Resort Inspired Residences",
+    desc:"A newly imagined island sanctuary on Raha Island — stepped, cascading rooftops framing views of Mina and the sea, from light-filled studios to penthouses.",
+    facts:[["Status","In-progress"],["Total units","339"],["Unit types","Studio – 3BR Duplex & PH"],["Size (sq ft)","387 – 3,925"],["Completion","Q1 2028"],["Property type","Apartments"],["Amenities","Resort pools · Rooftop views"],["Destination","Raha Island, Mina"]],
+    gallery:[CDN+"2025/01/4.jpg", CDN+"2025/01/amenities-1.webp", CDN+"2025/01/prop-gallery1.webp", CDN+"2025/01/prop-gallery4.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/05/Mirasol-Final-Brochure-compressed.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/05/Mirasol-Factsheet_updated.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2025/01/Mirasol-Floor-Plans_comp.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"May 2026", v:"vDgonU01G8U", p:{Enabling:100, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:6.5}},
+      {m:"April 2026", v:"MHAHsqzHIQ4", p:{Enabling:91, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:5.5}}
+    ]
+  },
+  {
+    id:"solera", name:"Solera", loc:"Downtown Mina", area:"Downtown Mina", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/06/c4-min.jpg",
+    site:"https://www.rakproperties.ae/our-properties/solera/",
+    units:[ /* DATA */
+      {u:"S-2106", t:"Studio", s:"486", p:"880,000", st:"low", note:"2 left"},
+      {u:"S-1404", t:"1BR Apartment", s:"760", p:"910,000", st:"hold"},
+      {u:"S-0908", t:"1BR Apartment", s:"742", p:"895,000", st:"available"}
+    ],
+    tagline:"Find your rhythm in Downtown Mina",
+    desc:"Rooted in Mina’s emerging downtown, Solera offers a life where the quiet hum of the city meets the ease of a shoreline only minutes away.",
+    facts:[["Status","Available to buy"],["Total units","451"],["Unit types","Studio – 3BR & PH"],["Size (sq ft)","351 – 3,264"],["Completion","Q2 2028"],["Property type","Apartments"],["Amenities","40m Infinity Lap Pool"],["Destination","Downtown Mina"]],
+    gallery:[CDN+"2025/06/solera_6.webp", CDN+"2025/06/solera_1.webp", CDN+"2025/06/solera_5.webp", CDN+"2025/06/solera_4.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/06/SOLERA-BROCHURE_comp.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2025/06/SOLERA-FLOOR-PLAN.pdf"},
+      {t:"Factsheet", s:"PDF", ico:"PDF", url:"#"},       /* TODO */
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ]
+  },
+  {
+    id:"enta-mina", name:"Enta Mina", loc:"Hayat Island, Mina", area:"Hayat Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/05/1.-Southern-Aerial-View.webp",
+    site:"https://www.rakproperties.ae/our-properties/enta-mina/",
+    units:[ /* DATA */
+      {u:"E-0904", t:"1BR Apartment", s:"798", p:"1,310,000", st:"available"},
+      {u:"E-1502", t:"2BR Apartment", s:"1,210", p:"1,890,000", st:"available"}
+    ],
+    tagline:"Something new, quietly revealed",
+    desc:"Created by HIVE with RAK Properties, Enta Mina brings understated, design-led residences to Hayat Island — shaped for a new generation of residents and investors.",
+    facts:[["Status","Available to buy"],["Total units","120"],["Unit types","Studio – 2BR"],["Size (sq ft)","347 – 1,418"],["Completion","Q1 2028"],["Property type","Apartments"],["Amenities","Residents’ Lounge · Library"],["Destination","Hayat Island, Mina"]],
+    gallery:[CDN+"2025/05/1.-Southern-Aerial-View.webp", CDN+"2025/05/3.-Aerial-Promenade-View.webp", CDN+"2025/05/5.-Pool-View.webp", CDN+"2025/05/7.-Aerial-Courtyard-View.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · incl. floor plans", ico:"PDF", url: CDN+"2025/05/ENTA_BROCHURE_2026.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/05/Enta_Factsheet.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"April 2026", v:"-MQKfooNHmw", p:{Enabling:97.7, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:6.64}},
+      {m:"March 2026", p:{Enabling:95, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:6.5}}
+    ]
+  },
+  {
+    id:"anantara", name:"Anantara Residences", loc:"Hayat Island, Mina", area:"Hayat Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/05/AnantaraResidences_11.webp",
+    site:"https://www.rakproperties.ae/our-properties/anantara-residences/",
+    units:[ /* DATA */
+      {u:"A-0502", t:"3BR Sky Villa", s:"2,940", p:"6,800,000", st:"available"},
+      {u:"A-0301", t:"2BR Residence", s:"1,820", p:"4,200,000", st:"low", note:"1 left"}
+    ],
+    tagline:"Reside in the splendour of Mina",
+    desc:"On the shores of Hayat Island, Anantara Residences form a seafront sanctuary — cascading architecture, Thai and Arabian influences, and private pools and boat docks framing the Arabian Gulf.",
+    facts:[["Status","Available to buy"],["Total units","84 apts · 19 villas"],["Unit types","Suites – 5BR Villas"],["Size (sq ft)","768 – 6,186"],["Completion","Q2 2028"],["Property type","Apartments & Villas"],["Amenities","Concierge · Infinity Pool"],["Destination","Hayat Island, Mina"]],
+    gallery:[CDN+"2025/05/AnantaraResidences_11-1.webp", CDN+"2025/05/AnantaraResidences_1.webp", CDN+"2025/05/AnantaraResidences_2.webp", CDN+"2025/05/AnantaraResidences_3.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2026/04/Brochure_Anantara_Residences_Digital.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2026/04/Factsheet_Anantara-Residences-Mina-Ras-Al-Khaimah.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2025/05/Anantara-Residences-Floorplan_Nov.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"May 2026 — Villas", v:"tGldeh2JhTM", p:{Enabling:100, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:3.8}},
+      {m:"May 2026 — Residences", p:{Enabling:2, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:0.21}}
+    ]
+  },
+  {
+    id:"skai", name:"Skai", loc:"Raha Island, Mina", area:"Raha Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2025/02/SKAI-header-min.jpg",
+    site:"https://www.rakproperties.ae/our-properties/skai/",
+    units:[ /* DATA */
+      {u:"SK-1801", t:"2BR Apartment", s:"1,176", p:"1,960,000", st:"hold"},
+      {u:"SK-0905", t:"Studio", s:"505", p:"640,000", st:"available"},
+      {u:"SK-1204", t:"1BR Apartment", s:"818", p:"1,290,000", st:"available"}
+    ],
+    tagline:"Stylish residences in Mina’s Harbour district",
+    desc:"Rising in Mina’s Harbour district on Raha Island, SKAI pairs sweeping mountain views with the ease of island life — and the wellness-led SKAI Club at its heart.",
+    facts:[["Status","In-progress"],["Total units","272"],["Unit types","Studio – 3BR PH"],["Size (sq ft)","386 – 4,860"],["Completion","Q2 2028"],["Property type","Apartments"],["Amenities","SKAI Club · Padel Court"],["Destination","Raha Island, Mina"]],
+    gallery:[CDN+"2025/03/skai_amen_3-min.jpg", CDN+"2025/03/SKAI_int_1-min.jpg", CDN+"2025/03/skai_int_2-min.jpg", CDN+"2025/03/SKAI-pool-no-skai-min.jpg"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/05/SKAI-Brochure-compressed.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/03/Skai-Factsheet_N.pdf"},
+      {t:"Floor plans", s:"PDF", ico:"PDF", url:"#"},     /* TODO */
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"March 2026", p:{Enabling:100, Substructure:0, Superstructure:0, Finishes:0, MEP:0, External:0, Overall:5}}
+    ]
+  },
+  {
+    id:"quattro", name:"Quattro Del Mar", loc:"Hayat Island, Mina", area:"Hayat Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2024/01/qdm-thumb.jpg",
+    site:"https://www.rakproperties.ae/our-properties/quattro-del-mar/",
+    units:[ /* DATA */
+      {u:"Q-1502", t:"3BR Apartment", s:"1,820", p:"2,640,000", st:"available"},
+      {u:"Q-0808", t:"1BR Apartment", s:"790", p:"1,180,000", st:"available"}
+    ],
+    tagline:"A bridge to island life",
+    desc:"Four interconnected towers whose facades mirror the waters of the Gulf — Quattro Del Mar brings minimalist elegance and lagoon-framed living to Hayat Island.",
+    facts:[["Status","Available to buy"],["Total units","888"],["Unit types","1 – 3BR"],["Size (sq ft)","401 – 4,583"],["Completion","Q4 2026"],["Property type","Apartments"],["Amenities","Sky Pool · Lagoon Beach"],["Destination","Hayat Island, Mina"]],
+    gallery:[CDN+"2024/01/QDM_Shot-1-Arial-Daylight.jpg", CDN+"2024/01/QDM_Ext6-1.jpg", CDN+"2024/01/QDM_Ext7.jpg", CDN+"2024/01/QDM_Beach-1.jpg"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/05/Quattro-Del-Mar_Brochure_English-compressed.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/05/Quatro-Del-Mar-Fact-Sheet_updated.pdf"},
+      {t:"Floor plans", s:"PDF", ico:"PDF", url:"#"},     /* TODO */
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"May 2026", v:"_k65Xgn57MY", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:27, MEP:28, External:12.1, Overall:46.5}},
+      {m:"April 2026", v:"sUpqXV-dksg", p:{Enabling:100, Substructure:100, Superstructure:95, Finishes:21, MEP:20, External:12, Overall:43}}
+    ]
+  },
+  {
+    id:"cape-hayat", name:"Cape Hayat", loc:"Hayat Island, Mina", area:"Hayat Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2024/08/cape-hayat-thumbH.jpg",
+    site:"https://www.rakproperties.ae/our-properties/cape-hayat/",
+    units:[ /* DATA */
+      {u:"CH-0904", t:"2BR Apartment", s:"1,240", p:"1,780,000", st:"available"},
+      {u:"CH-1506", t:"1BR Apartment", s:"812", p:"1,260,000", st:"available"},
+      {u:"CH-PH02", t:"4BR Penthouse", s:"6,889", p:"9,800,000", st:"low", note:"1 left"}
+    ],
+    construction:[ /* Real data from rakproperties.ae/our-properties/cape-hayat/#construction_updates */
+      {m:"April 2026", v:"LcSEgK6rm9Y", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:95, MEP:93, External:77, Overall:94}},
+      {m:"March 2026", v:"pOvoPHtirPg", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:94, MEP:91, External:74, Overall:93}},
+      {m:"December 2025", v:"_Xolf58x1Pg", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:82, MEP:82, External:51, Overall:86.5}},
+      {m:"September 2025", v:"q07nXbIT6jE", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:66, MEP:70, External:34, Overall:72}}
+    ],
+    tagline:"Serene shores, unmatched vistas",
+    desc:"Nestled within the heart of Hayat Island, Cape Hayat is a curated collection of residences where every window opens to mangrove, ocean, canal or mountain views.",
+    facts:[["Status","Available to buy"],["Total units","678"],["Unit types","1 – 4BR"],["Size (sq ft)","466 – 6,889"],["Completion","Q2 2026"],["Property type","Apartments"],["Amenities","Beach Access · Pool"],["Destination","Hayat Island, Mina"]],
+    gallery:[CDN+"2024/01/cape-hayat-gallery1.jpg", CDN+"2024/01/cape-hayat-gallery6.jpg", CDN+"2024/01/cape-hayat-gallery5.jpg", CDN+"2024/01/cape-hayat-gallery4.jpg"],
+    kit:[
+      {t:"Brochure", s:"PDF · English", ico:"PDF", url: CDN+"2025/05/Cape-Hayat-Brochure-compressed.pdf"},
+      {t:"Factsheet", s:"PDF · key facts & amenities", ico:"PDF", url: CDN+"2025/05/Cape-Hayat-Fact-Sheet_updated.pdf"},
+      {t:"Floor plans", s:"PDF · all typologies", ico:"PDF", url: CDN+"2024/01/Cape-Hayat-Floor-Plans.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ]
+  },
+  {
+    id:"beach-house", name:"Beach House", loc:"Hayat Island, Mina", area:"Hayat Island", status:"For Sale", tag:"For Sale",
+    img: CDN+"2024/02/nasim-lofts-v2.jpg",
+    site:"https://www.rakproperties.ae/our-properties/beach-house/",
+    units:[ /* DATA */
+      {u:"BH-05", t:"2BR Beach Home", s:"2,224", p:"3,950,000", st:"available"},
+      {u:"BH-09", t:"3BR Beach Home", s:"3,180", p:"5,400,000", st:"low", note:"1 left"}
+    ],
+    tagline:"Ocean at your doorstep",
+    desc:"An intimate collection of thirteen two-storey beachfront homes at Bay Residences on Hayat Island — double-height ceilings, uninterrupted Gulf views, and the sand a few steps from the door.",
+    facts:[["Status","Available to buy"],["Total units","13"],["Unit types","2 – 3BR Beach Homes"],["Size (sq ft)","2,224 – 4,473"],["Completion","Q2 2026"],["Property type","Beachfront homes"],["Amenities","Private Beach · Infinity Pool"],["Destination","Hayat Island, Mina"]],
+    gallery:[CDN+"2024/02/Beach-House-6.webp", CDN+"2024/02/Beach-House-4.webp", CDN+"2024/02/Beach-House-3.webp", CDN+"2024/02/Beach-House-2.webp"],
+    kit:[
+      {t:"Brochure", s:"PDF · incl. floor plans", ico:"PDF", url: CDN+"2024/02/Beach-House-Brochure_comp-1.pdf"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}   /* TODO */
+    ],
+    construction:[ /* Real data from rakproperties.ae */
+      {m:"May 2026 — Phase II", v:"WAdHLWtHB4c", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:93, MEP:94, External:94, Overall:96.83}},
+      {m:"May 2026 — Phase I", p:{Enabling:100, Substructure:100, Superstructure:100, Finishes:98, MEP:99, External:100, Overall:99.5}}
+    ]
+  },
+  {
+    id:"lunara", name:"Lunara", loc:"The Strand, Marjan Beach District", area:"Marjan", status:"Sales open", tag:"New Launch",
+    img:"https://thestrand.ae/wp-content/uploads/n1.webp", /* Aerial three-building render from thestrand.ae (gallery1.jpg was a bathroom interior) */
+    site:"https://thestrand.ae/#lunara",
+    units:[ /* DATA: bind live inventory — sample from "starting AED 1.05M" */
+      {u:"L1-0402", t:"1BR Apartment", s:"720", p:"1,050,000", st:"available"},
+      {u:"L2-0703", t:"2BR Apartment", s:"1,140", p:"1,580,000", st:"available"},
+      {u:"L3-0904", t:"3BR Apartment", s:"1,620", p:"2,250,000", st:"low", note:"Few left"}
+    ],
+    tagline:"First release — three buildings, one connected community",
+    desc:"Lunara opens The Strand, RAK Properties’ people-first community in the Marjan Beach District — three buildings joined by the landscaped Strand Walk, two minutes from Marjan Beach and five from the Wynn Resort.",
+    facts:[["Status","In progress"],["Unit types","1 – 3BR"],["Starting from","AED 1.05M"],["Payment plan","40 / 60"],["Destination","The Strand, Marjan Beach"],["Masterplan","3 districts · 6,000+ homes"],["The Strand Walk","1.5 km · 5,000 trees"],["Wynn Resort","5 min"]],
+    gallery:["https://thestrand.ae/wp-content/uploads/gallery5.jpg", "https://thestrand.ae/wp-content/uploads/gallery4.jpg", "https://thestrand.ae/wp-content/uploads/gallery2.jpg", "https://thestrand.ae/wp-content/uploads/gallery3-e1779108924491.jpg"],
+    kit:[ /* Assets exist on thestrand.ae behind a registration gate — TODO: attach direct broker URLs */
+      {t:"Lunara factsheet", s:"PDF · key facts & payment plan", ico:"PDF", url:"#"},
+      {t:"Lunara floor plans", s:"PDF · all typologies", ico:"PDF", url:"#"},
+      {t:"The Strand factsheet", s:"PDF · masterplan & districts", ico:"PDF", url:"#"},
+      {t:"Master brochure", s:"PDF · The Strand", ico:"PDF", url:"#"},
+      {t:"Image pack", s:"ZIP · renders for social & listings", ico:"ZIP", url:"#"}
+    ]
+  }
+];
+
+/* ---------------- Render listing grid ---------------- */
+var grid = document.getElementById('grid');
+function cardHTML(p){
+  var imgPart = p.img
+    ? '<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" onerror="this.style.display=\'none\'">'
+    : '<span class="ph">'+p.name.charAt(0)+'</span>';
+  var kitCount = p.kit.filter(function(k){return !k.soon}).length;
+  var openUnits = (p.units||[]).filter(function(u){return u.st!=='hold'}).length;
+  var mp = p.area === 'Marjan' ? 'The Strand' : 'Mina'; // two masterplans: Mina & The Strand
+  return '<article class="pcard" data-mp="'+mp+'" data-area="'+p.area+'" data-name="'+p.name.toLowerCase()+'" onclick="openDetail(\''+p.id+'\')" tabindex="0" role="button" aria-label="Open '+p.name+' toolkit">'+
+    '<div class="img"><span class="tag'+(p.tag==='New Launch'?' new':'')+'">'+p.tag+'</span>'+imgPart+'</div>'+
+    '<div class="body"><h3>'+p.name+'</h3><p class="loc">'+p.loc+'</p>'+
+    '<div class="meta"><span><b>'+kitCount+'</b> assets ready</span><span><b>'+openUnits+'</b> units open</span><span>'+p.status+'</span></div>'+
+    '<span class="kit">Open toolkit &rarr;</span></div></article>';
+}
+// Display order: newest first — new launches lead the grid. DATA: update as launches roll out.
+var DISPLAY_ORDER = ['lunara','nura','mirasol-ii','solera','enta-mina','anantara','skai','mirasol','quattro','cape-hayat','beach-house'];
+function renderGrid(){
+  var ordered = DISPLAY_ORDER.map(function(id){ return PROJECTS.find(function(p){ return p.id === id; }); }).filter(Boolean)
+    .concat(PROJECTS.filter(function(p){ return DISPLAY_ORDER.indexOf(p.id) === -1; })); // any project not listed appends at the end
+  grid.innerHTML = ordered.map(cardHTML).join('') + '<p class="empty" id="empty" style="display:none">No projects match your filters.</p>';
+}
+renderGrid();
+
+/* ---------------- Filters: masterplan → district → search ---------------- */
+var activeMp = 'all', activeArea = 'all';
+var districtMp = {'Downtown Mina':'Mina', 'Raha Island':'Mina', 'Hayat Island':'Mina', 'Marjan':'The Strand'};
+function applyFilters(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var any = false;
+  document.querySelectorAll('.pcard').forEach(function(c){
+    var okMp = activeMp === 'all' || c.getAttribute('data-mp') === activeMp;
+    var okArea = activeArea === 'all' || c.getAttribute('data-area') === activeArea;
+    var okQ = !q || c.getAttribute('data-name').indexOf(q) !== -1;
+    var show = okMp && okArea && okQ;
+    c.style.display = show ? '' : 'none';
+    if(show) any = true;
+  });
+  document.getElementById('empty').style.display = any ? 'none' : '';
+}
+function syncDistrictChips(){
+  // Only show districts that belong to the selected masterplan
+  document.querySelectorAll('.chip.dist').forEach(function(chip){
+    var d = chip.getAttribute('data-filter');
+    var visible = d === 'all' || activeMp === 'all' || districtMp[d] === activeMp;
+    chip.style.display = visible ? '' : 'none';
+    chip.classList.toggle('active', d === activeArea);
+  });
+}
+document.querySelectorAll('.chip.mp').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    document.querySelectorAll('.chip.mp').forEach(function(c){c.classList.remove('active')});
+    chip.classList.add('active');
+    activeMp = chip.getAttribute('data-mp');
+    activeArea = 'all'; // reset district when masterplan changes
+    syncDistrictChips();
+    applyFilters();
+  });
+});
+document.querySelectorAll('.chip.dist').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    activeArea = chip.getAttribute('data-filter');
+    syncDistrictChips();
+    applyFilters();
+  });
+});
+document.getElementById('q').addEventListener('input', applyFilters);
+syncDistrictChips();
+
+/* ---------------- Detail view ---------------- */
+function openDetail(id){
+  var p = PROJECTS.find(function(x){return x.id===id});
+  if(!p) return;
+  document.getElementById('d-name').textContent = p.name;
+  document.getElementById('d-loc').textContent = p.loc;
+  document.getElementById('d-statusline').textContent = p.status + ' · ' + (p.kit.filter(function(k){return !k.soon}).length) + ' marketing assets available';
+  document.getElementById('d-tagline').textContent = p.tagline;
+  document.getElementById('d-desc').textContent = p.desc;
+  document.getElementById('d-site').href = p.site;
+  document.getElementById('d-cta-name').textContent = 'Register a lead — ' + p.name;
+  var img = document.getElementById('d-img');
+  if(p.img){ img.src = p.img; img.style.display=''; } else { img.style.display='none'; }
+
+  document.getElementById('d-facts').innerHTML = p.facts.map(function(f){
+    return '<div class="fact"><p class="k">'+f[0]+'</p><p class="v">'+f[1]+'</p></div>';
+  }).join('');
+
+  document.getElementById('d-gallery').innerHTML = p.gallery.length
+    ? p.gallery.map(function(g){return '<a href="'+g+'" target="_blank" rel="noopener"><img src="'+g+'" alt="'+p.name+' render" loading="lazy" onerror="this.closest(\'a\').style.display=\'none\'"></a>'}).join('')
+    : '<p style="color:var(--rak-navy-60);grid-column:1/-1">Renders coming soon.</p>';
+
+  // Available units for this project (with in-project filters)
+  currentUnits = p.units || [];
+  ['uf-q','uf-bed','uf-sqft','uf-price'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('unit-filters').style.display = currentUnits.length ? '' : 'none';
+  renderUnits();
+
+  renderConstruction(p);
+
+  document.getElementById('d-kit').innerHTML = p.kit.map(function(k){
+    var cls = 'kit-item' + (k.soon ? ' soon' : '');
+    var action;
+    if(k.soon) action = '<span class="dl">Soon</span>';
+    else if(k.url === '#') action = '<a class="dl dl-todo" href="#">Request</a>'; // asset not attached yet
+    else action = '<a class="dl" href="'+k.url+'" target="_blank" rel="noopener">Download</a>';
+    return '<div class="'+cls+'"><span class="kit-ico">'+k.ico+'</span><div><p class="t">'+k.t+'</p><p class="s">'+k.s+'</p></div>'+action+'</div>';
+  }).join('');
+
+  document.getElementById('listing').classList.add('hide');
+  document.getElementById('detail').classList.add('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+  location.hash = id;
+}
+function closeDetail(){
+  document.getElementById('detail').classList.remove('show');
+  document.getElementById('listing').classList.remove('hide');
+  history.replaceState(null,'',location.pathname);
+  window.scrollTo({top:0});
+}
+// Full-kit download → toast (mockup; wire to your zip endpoint)
+var toastTimer;
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+document.getElementById('d-kit-all').addEventListener('click', function(){
+  showToast('Preparing the ' + document.getElementById('d-name').textContent + ' marketing kit — your download will begin shortly.');
+});
+// Placeholder assets + waitlist actions respond with clear feedback
+document.getElementById('d-kit').addEventListener('click', function(e){
+  var a = e.target.closest('.dl-todo');
+  if(a){ e.preventDefault(); showToast('This asset hasn’t been attached yet — broker relations can share it directly (toll free 800 4020).'); }
+});
+document.getElementById('d-units').addEventListener('click', function(e){
+  var a = e.target.closest('.waitlist');
+  if(a){ e.preventDefault(); showToast('Added to the ' + a.getAttribute('data-unit') + ' waitlist — we’ll notify you if it frees up.'); }
+});
+// Keyboard access for cards + deep link (#nura etc.)
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && document.activeElement.classList.contains('pcard')) document.activeElement.click();
+});
+/* ---------------- In-project unit search & filters ---------------- */
+var currentUnits = [];
+function bedsOf(u){
+  if(/studio/i.test(u.t)) return 0;
+  var m = u.t.match(/(\d+)\s*BR/i);
+  return m ? parseInt(m[1],10) : null;
+}
+function numOf(s){ return parseInt(String(s).replace(/[^0-9]/g,''),10) || 0; }
+function renderUnits(){
+  var q = document.getElementById('uf-q').value.trim().toLowerCase();
+  var bed = document.getElementById('uf-bed').value;
+  var minS = parseInt(document.getElementById('uf-sqft').value,10) || 0;
+  var maxP = parseInt(document.getElementById('uf-price').value,10) || Infinity;
+  var list = currentUnits.filter(function(u){
+    if(q && u.u.toLowerCase().indexOf(q) === -1) return false;
+    if(bed !== ''){
+      var b = bedsOf(u);
+      if(bed === '4' ? (b === null || b < 4) : b !== parseInt(bed,10)) return false;
+    }
+    if(numOf(u.s) < minS) return false;
+    if(numOf(u.p) > maxP) return false;
+    return true;
+  });
+  var open = list.filter(function(u){return u.st!=='hold'}).length;
+  document.getElementById('d-unit-count').textContent = currentUnits.length ? list.length + ' units · ' + open + ' open' : '';
+  var tbody = document.getElementById('d-units');
+  if(!currentUnits.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--rak-navy-60)">Inventory will appear here at launch — contact broker relations for early allocations.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.length
+    ? list.map(function(u){
+        var lbl = u.st==='available' ? 'Available' : (u.st==='low' ? (u.note||'Limited') : 'On hold');
+        var action = u.st==='hold'
+          ? '<a class="row-cta waitlist" data-unit="'+u.u+'" href="#">Join waitlist</a>'
+          : '<a class="row-cta" href="broker-bookings.html#new">Reserve</a>'; // opens reservation creation
+        return '<tr><td><span class="u">'+u.u+'</span></td><td>'+u.t+'</td><td>'+u.s+'</td><td>'+u.p+'</td>'+
+               '<td><span class="status '+u.st+'">'+lbl+'</span></td><td>'+action+'</td></tr>';
+      }).join('')
+    : '<tr><td colspan="6" style="color:var(--rak-navy-60)">No units match your filters — try widening the search.</td></tr>';
+}
+['uf-q','uf-bed','uf-sqft','uf-price'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', renderUnits);
+});
+
+/* ---------------- Construction updates (pattern from rakproperties.ae project pages) ---------------- */
+function renderConstruction(p){
+  var months = p.construction || [];
+  var chips = document.getElementById('cu-months');
+  var body = document.getElementById('cu-body');
+  document.getElementById('cu-date').textContent = months.length ? 'Updated monthly' : '';
+  if(!months.length){
+    chips.innerHTML = '';
+    body.innerHTML = '<p class="cu-empty">No construction updates published yet for this project.</p>';
+    return;
+  }
+  chips.innerHTML = months.map(function(m,i){
+    return '<button class="chip'+(i===0?' active':'')+'" type="button" onclick="showMonth(\''+p.id+'\','+i+',this)">'+m.m+'</button>';
+  }).join('');
+  showMonthData(months[0]);
+}
+function showMonth(pid, i, el){
+  document.querySelectorAll('#cu-months .chip').forEach(function(c){c.classList.remove('active')});
+  el.classList.add('active');
+  var p = PROJECTS.find(function(x){return x.id===pid});
+  showMonthData(p.construction[i]);
+}
+function showMonthData(m){
+  var order = ['Enabling','Substructure','Superstructure','Finishes','MEP','External'];
+  var html = order.filter(function(k){return m.p[k] != null}).map(function(k){
+    var label = k === 'Superstructure' ? 'Super structure' : (k === 'Substructure' ? 'Sub structure' : k);
+    return '<div class="cu-row"><span class="lbl">'+label+'</span><span class="bar"><i style="width:'+m.p[k]+'%"></i></span><span class="pct">'+m.p[k]+'%</span></div>';
+  }).join('');
+  html += '<div class="cu-row overall"><span class="lbl">Overall</span><span class="bar"><i style="width:'+m.p.Overall+'%"></i></span><span class="pct">'+m.p.Overall+'%</span></div>';
+  if(m.v) html += '<div class="cu-video"><button class="cu-thumb" type="button" data-v="'+m.v+'" aria-label="Play the monthly construction update video">'+
+    '<img src="https://img.youtube.com/vi/'+m.v+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'">'+
+    '<span class="cu-play" aria-hidden="true"></span>'+
+    '<span class="cu-caption">Watch the monthly update</span></button></div>';
+  document.getElementById('cu-body').innerHTML = html;
+}
+
+// Video thumbnails: swap facade for the playing video on click
+document.getElementById('cu-body').addEventListener('click', function(e){
+  var b = e.target.closest('.cu-thumb');
+  if(b){
+    b.closest('.cu-video').innerHTML = '<iframe src="https://www.youtube.com/embed/'+b.getAttribute('data-v')+'?autoplay=1" title="Construction update video" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+  }
+});
+
+// Mobile menu
+var burger = document.getElementById('burger'), pnav = document.getElementById('portal-nav');
+burger.addEventListener('click', function(){
+  var open = pnav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+
+if(location.hash && location.hash !== '#inventory' && location.hash !== '#construction') openDetail(location.hash.slice(1));
+
+// Browser back/forward closes or opens the detail view to match the hash
+window.addEventListener('hashchange', function(){
+  var h = location.hash.slice(1);
+  if(!h || h === 'inventory' || h === 'construction'){
+    document.getElementById('detail').classList.remove('show');
+    document.getElementById('listing').classList.remove('hide');
+  } else {
+    openDetail(h);
+  }
+});
+</script>
+</body>
+</html>

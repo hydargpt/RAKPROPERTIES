@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Become a Broker — Registration | RAK Properties</title>
+<link rel="icon" type="image/svg+xml" href="https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-short-bc2.svg">
+<meta name="theme-color" content="#051c2c">
+<meta name="robots" content="noindex">
+<!--
+  ============================================================
+  RAK PROPERTIES — BROKER PORTAL / REGISTRATION
+  ------------------------------------------------------------
+  DEVELOPER NOTES
+  1. Two registration tracks (Freelancer / Licensed Agency)
+     toggle field groups client-side. Deep-linkable via
+     ?type=freelancer or ?type=agency (set from login page).
+  2. Map field `name` attributes to your backend model; they
+     are descriptive placeholders.
+  3. Submit shows a demo success panel — replace the submit
+     handler with your real POST.
+  4. Fonts/logos hotlinked from www.rakproperties.ae — see the
+     same note as in broker-login.html.
+  ============================================================
+-->
+<style>
+  :root{
+    --rak-navy:#051c2c;
+    --rak-terracotta:#af5f46;
+    --rak-powder:#bfd2e4;
+    --rak-sage:#bec8be;
+    --rak-mist:#f2f6fa;
+    --rak-white:#ffffff;
+    --rak-navy-20:rgba(5,28,44,.2);
+    --rak-navy-60:rgba(5,28,44,.6);
+    --font-display:'black_mangosemibold',Georgia,'Times New Roman',serif;
+    --font-body:'ping_ar__ltregular',-apple-system,'Segoe UI',Arial,sans-serif;
+    --font-medium:'ping_ar__ltmedium',-apple-system,'Segoe UI',Arial,sans-serif;
+  }
+  @font-face{font-family:black_mangosemibold;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/blackmango-semibold-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltregular;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-regular-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:ping_ar__ltmedium;src:url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff2") format("woff2"),url("https://www.rakproperties.ae/wp-content/themes/RAK/fonts/pingarlt-medium-webfont.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);color:var(--rak-navy);background:var(--rak-mist);font-size:15px;line-height:1.5em;-webkit-font-smoothing:antialiased}
+
+  /* ---------- Header ---------- */
+  .topbar{background:var(--rak-white);border-bottom:1px solid var(--rak-navy-20)}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+  .topbar img{height:36px;width:auto;display:block} /* RAK emblem */
+  .topbar .back{font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rak-navy);text-decoration:none}
+  .topbar .back:hover{color:var(--rak-terracotta)}
+
+  .page{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
+
+  .eyebrow{font-family:var(--font-medium);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--rak-terracotta)}
+  h1{font-family:var(--font-display);font-weight:400;font-size:42px;line-height:1.1em;text-transform:capitalize;margin:14px 0 12px}
+  .lead{color:var(--rak-navy-60);max-width:640px;margin-bottom:40px}
+
+  /* ---------- Type selector cards ---------- */
+  .type-select{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:44px}
+  .type-card{
+    position:relative;display:block;padding:24px;background:var(--rak-white);border:1px solid var(--rak-navy-20);
+    cursor:pointer;transition:border-color .2s ease;
+  }
+  .type-card input{position:absolute;opacity:0;pointer-events:none}
+  .type-card .t{font-family:var(--font-medium);font-size:14px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:8px}
+  .type-card .d{font-size:13px;color:var(--rak-navy-60);display:block;line-height:1.5em}
+  .type-card .mark{
+    position:absolute;top:20px;right:20px;width:22px;height:22px;border:2px solid var(--rak-navy-20);border-radius:50%;
+    transition:all .2s ease;
+  }
+  .type-card.active{border-color:var(--rak-navy);box-shadow:0 0 0 1px var(--rak-navy) inset}
+  .type-card.active .mark{border-color:var(--rak-terracotta);background:var(--rak-terracotta);box-shadow:inset 0 0 0 4px var(--rak-white)}
+
+  /* ---------- Form ---------- */
+  .card{background:var(--rak-white);padding:36px;margin-bottom:18px;border:1px solid rgba(5,28,44,.08)}
+  .card h2{font-family:var(--font-medium);font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+  .card .sub{font-size:13px;color:var(--rak-navy-60);margin-bottom:26px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}
+  .span-2{grid-column:1 / -1}
+
+  label{display:block;font-family:var(--font-medium);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  label .req{color:var(--rak-terracotta)}
+  input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{
+    width:100%;height:50px;padding:0 16px;font-family:var(--font-body);font-size:15px;color:var(--rak-navy);
+    background:var(--rak-mist);border:none;border-bottom:2px solid var(--rak-navy-20);border-radius:0;outline:none;
+    transition:border-color .2s ease;
+  }
+  textarea{height:auto;padding:14px 16px;min-height:96px;resize:vertical}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%23051c2c' fill='none' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 16px center}
+  input:focus,select:focus,textarea:focus{border-bottom-color:var(--rak-terracotta)}
+  input::placeholder,textarea::placeholder{color:var(--rak-navy-60)}
+
+  .phone-row{display:flex;gap:10px}
+  .phone-row select{flex:0 0 110px}
+
+  /* File upload */
+  .upload{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--rak-mist);
+    border:1px dashed var(--rak-navy-20);padding:14px 16px;
+  }
+  .upload .hint{font-size:12px;color:var(--rak-navy-60)}
+  .upload .file-name{font-size:13px;font-family:var(--font-medium)}
+  .upload input{display:none}
+  .btn-ghost{
+    display:inline-block;padding:0 20px;height:36px;line-height:34px;border-radius:50px;border:2px solid var(--rak-navy);
+    background:transparent;color:var(--rak-navy);font-family:var(--font-medium);font-size:10px;letter-spacing:1.5px;
+    text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .25s ease;
+  }
+  .btn-ghost:hover{background:var(--rak-navy);color:var(--rak-white)}
+
+  .field-msg{display:none;font-size:12px;color:var(--rak-terracotta);margin-top:6px}
+  .field.has-error .field-msg{display:block}
+  .field.has-error input,.field.has-error select{border-bottom-color:var(--rak-terracotta)}
+
+  /* Consent + submit */
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--rak-navy-60);margin:6px 0 26px}
+  .consent input{margin-top:3px;accent-color:var(--rak-navy);width:15px;height:15px;flex:none}
+  .consent a{color:var(--rak-navy);border-bottom:1px solid var(--rak-powder);text-decoration:none}
+
+  .btn{
+    display:inline-block;padding:0 42px;text-align:center;background:var(--rak-navy);color:var(--rak-white);font-size:12px;
+    text-transform:uppercase;min-width:200px;height:48px;line-height:46px;border-radius:50px;border:2px solid var(--rak-navy);
+    font-family:var(--font-medium);letter-spacing:1.5px;cursor:pointer;transition:background .25s ease,color .25s ease;
+  }
+  .btn:hover{background:transparent;color:var(--rak-navy)}
+
+  /* Success panel */
+  .success{display:none;background:var(--rak-white);border-top:3px solid var(--rak-terracotta);padding:48px;text-align:center}
+  .success.show{display:block}
+  .success h2{font-family:var(--font-display);font-size:30px;font-weight:400;margin-bottom:10px}
+  .success p{color:var(--rak-navy-60);max-width:480px;margin:0 auto}
+  .success .ref{font-size:14px;color:var(--rak-navy);margin:2px auto 16px}
+  .success .ref b{font-family:var(--font-medium);font-weight:normal;letter-spacing:.5px}
+  .success .status-chip{display:inline-block;font-family:var(--font-medium);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:50px;background:#f6ece8;color:var(--rak-terracotta);vertical-align:middle}
+  .success .next-steps{display:inline-block;text-align:left;margin:16px auto 4px;padding-left:18px;max-width:440px;color:var(--rak-navy-60);font-size:13px;line-height:1.6em}
+  .success .next-steps li{margin-bottom:8px}
+  .success .next-steps b{font-family:var(--font-medium);font-weight:normal;color:var(--rak-navy)}
+  .success .small{font-size:12px;margin-top:12px}
+
+  footer{padding:28px 24px;text-align:center;font-size:11px;color:var(--rak-navy-60)}
+
+  :focus-visible{outline:2px solid var(--rak-terracotta);outline-offset:2px}
+  .hidden{display:none !important}
+
+  @media (max-width:760px){
+    h1{font-size:32px}
+    .type-select,.grid{grid-template-columns:1fr}
+    .card{padding:26px 20px}
+    .upload{flex-wrap:wrap}
+    input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{font-size:16px} /* prevents iOS zoom-on-focus */
+    .topbar img{height:30px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="https://www.rakproperties.ae/" aria-label="RAK Properties">
+      <img src="./assets/img/rak_logo.svg" alt="RAK Properties" onerror="this.src='https://www.rakproperties.ae/wp-content/themes/RAK/images/rak-logo-vertical.svg';this.onerror=null;">
+    </a>
+    <a class="back" href="broker-login.html">&larr; Back to sign in</a>
+  </div>
+</header>
+
+<main class="page">
+  <p class="eyebrow">Broker Portal — Registration</p>
+  <h1>Become a RAK Properties broker</h1>
+  <p class="lead">We would like to invite you to the RAK Properties family, so we can work together to meet your clients’ needs — with a dedicated portal to help you manage your portfolio with us. Choose your registration option below; our team will review your application and get back to you.</p>
+
+  <form id="reg-form" action="#" method="post" novalidate>
+
+    <!-- ============ TYPE SELECTOR ============ -->
+    <div class="type-select" role="radiogroup" aria-label="Registration type">
+      <label class="type-card active" id="card-freelancer">
+        <input type="radio" name="BrokerType" value="freelancer" checked>
+        <span class="t">I am a Freelancer</span>
+        <span class="d">Independent broker registering as an individual.</span>
+        <span class="mark" aria-hidden="true"></span>
+      </label>
+      <label class="type-card" id="card-agency">
+        <input type="radio" name="BrokerType" value="agency">
+        <span class="t">I am an Agent holding a Trade License</span>
+        <span class="d">Brokerage company licensed in the UAE.</span>
+        <span class="mark" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <!-- ============ COMPANY DETAILS (agency only) ============ -->
+    <section class="card hidden" id="sec-company">
+      <h2>Company details</h2>
+      <p class="sub">As stated on your trade license.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="CompanyName">Company name <span class="req">*</span></label>
+          <input type="text" id="CompanyName" name="CompanyName" placeholder="e.g. Coastal Realty LLC">
+          <p class="field-msg">Please enter your company name.</p>
+        </div>
+        <div class="field">
+          <label for="TradeLicenseNo">Trade license number <span class="req">*</span></label>
+          <input type="text" id="TradeLicenseNo" name="TradeLicenseNo" placeholder="e.g. 123456">
+          <p class="field-msg">Please enter your trade license number.</p>
+        </div>
+        <div class="field">
+          <label for="LicenseEmirate">License issued in</label>
+          <select id="LicenseEmirate" name="LicenseEmirate">
+            <option value="">Select emirate</option>
+            <option>Ras Al Khaimah</option><option>Dubai</option><option>Abu Dhabi</option>
+            <option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Fujairah</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="Trn">TRN (tax registration no.)</label>
+          <input type="text" id="Trn" name="Trn" placeholder="Optional">
+        </div>
+        <div class="field span-2">
+          <label for="TradeLicenseFile">Trade license copy <span class="req">*</span></label>
+          <div class="upload">
+            <span class="file-name" id="fn-license">No file selected</span>
+            <span class="hint">PDF or image, max 5&nbsp;MB</span>
+            <button type="button" class="btn-ghost" onclick="document.getElementById('TradeLicenseFile').click()">Upload file</button>
+            <input type="file" id="TradeLicenseFile" name="TradeLicenseFile" accept=".pdf,.jpg,.jpeg,.png" data-target="fn-license">
+          </div>
+          <p class="field-msg">Please attach a copy of your trade license.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERSONAL / CONTACT ============ -->
+    <section class="card" id="sec-contact">
+      <h2>Contact person</h2>
+      <p class="sub">Primary contact for portal access and communications.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="FirstName">First name <span class="req">*</span></label>
+          <input type="text" id="FirstName" name="FirstName" placeholder="First name">
+          <p class="field-msg">Please enter your first name.</p>
+        </div>
+        <div class="field">
+          <label for="LastName">Last name <span class="req">*</span></label>
+          <input type="text" id="LastName" name="LastName" placeholder="Last name">
+          <p class="field-msg">Please enter your last name.</p>
+        </div>
+        <div class="field">
+          <label for="Email">Email address <span class="req">*</span></label>
+          <input type="email" id="Email" name="Email" placeholder="name@company.com" autocomplete="email">
+          <p class="field-msg">Please enter a valid email address.</p>
+        </div>
+        <div class="field">
+          <label for="Mobile">Mobile number <span class="req">*</span></label>
+          <div class="phone-row">
+            <select name="MobileCode" aria-label="Country code">
+              <option>+971</option><option>+966</option><option>+974</option><option>+973</option><option>+968</option><option>+965</option><option>other</option>
+            </select>
+            <input type="tel" id="Mobile" name="Mobile" placeholder="5x xxx xxxx" autocomplete="tel">
+          </div>
+          <p class="field-msg">Please enter your mobile number.</p>
+        </div>
+        <div class="field">
+          <label for="Nationality">Nationality</label>
+          <input type="text" id="Nationality" name="Nationality" placeholder="Nationality">
+        </div>
+        <div class="field">
+          <label for="Emirate">Emirate of operation</label>
+          <select id="Emirate" name="Emirate">
+            <option value="">Select emirate</option>
+            <option>Ras Al Khaimah</option><option>Dubai</option><option>Abu Dhabi</option>
+            <option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Fujairah</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CREDENTIALS (freelancer only) ============ -->
+    <section class="card" id="sec-freelancer">
+      <h2>Credentials</h2>
+      <p class="sub">Identification and brokerage credentials.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="EmiratesId">Emirates ID / Passport no. <span class="req">*</span></label>
+          <input type="text" id="EmiratesId" name="EmiratesId" placeholder="784-XXXX-XXXXXXX-X">
+          <p class="field-msg">Please enter your Emirates ID or passport number.</p>
+        </div>
+        <div class="field">
+          <label for="BrokerCard">Broker permit / RERA card no.</label>
+          <input type="text" id="BrokerCard" name="BrokerCard" placeholder="If available">
+        </div>
+        <div class="field span-2">
+          <label for="IdFile">ID copy <span class="req">*</span></label>
+          <div class="upload">
+            <span class="file-name" id="fn-id">No file selected</span>
+            <span class="hint">PDF or image, max 5&nbsp;MB</span>
+            <button type="button" class="btn-ghost" onclick="document.getElementById('IdFile').click()">Upload file</button>
+            <input type="file" id="IdFile" name="IdFile" accept=".pdf,.jpg,.jpeg,.png" data-target="fn-id">
+          </div>
+          <p class="field-msg">Please attach a copy of your ID.</p>
+        </div>
+        <div class="field span-2">
+          <label for="Experience">Tell us about your experience</label>
+          <textarea id="Experience" name="Experience" placeholder="Markets you cover, years of experience, past developer partnerships…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <label class="consent">
+      <input type="checkbox" id="Consent" name="Consent">
+      <span>I confirm the information provided is accurate, and I agree to be contacted by RAK Properties regarding my application. See our <a href="https://www.rakproperties.ae/disclaimer/" target="_blank" rel="noopener">disclaimer</a>.</span>
+    </label>
+    <p class="field-msg" id="msg-consent" style="margin:-16px 0 20px">Please confirm and accept before submitting.</p>
+
+    <button type="submit" class="btn">Submit application</button>
+  </form>
+
+  <!-- ============ SUCCESS ============ -->
+  <div class="success" id="success" role="status">
+    <p class="eyebrow">Application received</p>
+    <h2>Thank you — your application is in review</h2>
+    <p class="ref">Reference <b>BRK-APP-2026-0317</b> &nbsp;·&nbsp; <span class="status-chip">In review</span></p> <!-- DATA: real reference from backend -->
+    <p>Our broker relations team is now verifying your details. Here’s what happens next:</p>
+    <ol class="next-steps">
+      <li><b>Verification</b> — document and licence checks, usually within 2 working days.</li>
+      <li><b>Agreement</b> — you’ll receive the agency agreement to sign electronically.</li>
+      <li><b>Access</b> — your portal credentials arrive by email once everything is countersigned.</li>
+    </ol>
+    <p class="small">We’ll keep you updated by email — or call toll free 800 4020 quoting your reference.</p>
+    <p style="margin-top:22px"><a class="btn" href="broker-login.html">Back to sign in</a></p>
+  </div>
+</main>
+
+<footer>&reg; RAK Properties 2026 — All Rights Reserved</footer>
+
+<script>
+  // ---------- Type toggle (freelancer / agency) ----------
+  var cards = {freelancer: document.getElementById('card-freelancer'), agency: document.getElementById('card-agency')};
+  var secCompany = document.getElementById('sec-company');
+  var secFreelancer = document.getElementById('sec-freelancer');
+
+  function setType(type){
+    var isAgency = type === 'agency';
+    cards.freelancer.classList.toggle('active', !isAgency);
+    cards.agency.classList.toggle('active', isAgency);
+    cards.freelancer.querySelector('input').checked = !isAgency;
+    cards.agency.querySelector('input').checked = isAgency;
+    secCompany.classList.toggle('hidden', !isAgency);
+    secFreelancer.classList.toggle('hidden', isAgency);
+  }
+  cards.freelancer.addEventListener('change', function(){ setType('freelancer'); });
+  cards.agency.addEventListener('change', function(){ setType('agency'); });
+
+  // Deep link: ?type=agency | ?type=freelancer
+  var q = new URLSearchParams(location.search).get('type');
+  if(q === 'agency' || q === 'freelancer') setType(q);
+
+  // ---------- File inputs ----------
+  document.querySelectorAll('input[type=file]').forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var label = document.getElementById(inp.getAttribute('data-target'));
+      label.textContent = inp.files.length ? inp.files[0].name : 'No file selected';
+    });
+  });
+
+  // ---------- Validation + demo submit ----------
+  function checkField(input, validator){
+    var field = input.closest('.field');
+    var ok = validator(input.value.trim());
+    if(field) field.classList.toggle('has-error', !ok);
+    return ok;
+  }
+  document.getElementById('reg-form').addEventListener('submit', function(e){
+    e.preventDefault(); // remove once wired to backend
+    var isAgency = cards.agency.querySelector('input').checked;
+    var ok = true;
+    ok = checkField(document.getElementById('FirstName'), function(v){return !!v}) && ok;
+    ok = checkField(document.getElementById('LastName'), function(v){return !!v}) && ok;
+    ok = checkField(document.getElementById('Email'), function(v){return /.+@.+\..+/.test(v)}) && ok;
+    ok = checkField(document.getElementById('Mobile'), function(v){return !!v}) && ok;
+    if(isAgency){
+      ok = checkField(document.getElementById('CompanyName'), function(v){return !!v}) && ok;
+      ok = checkField(document.getElementById('TradeLicenseNo'), function(v){return !!v}) && ok;
+    } else {
+      ok = checkField(document.getElementById('EmiratesId'), function(v){return !!v}) && ok;
+    }
+    var consent = document.getElementById('Consent');
+    document.getElementById('msg-consent').style.display = consent.checked ? 'none' : 'block';
+    ok = consent.checked && ok;
+
+    if(ok){
+      document.getElementById('reg-form').style.display = 'none';
+      var s = document.getElementById('success');
+      s.classList.add('show');
+      s.scrollIntoView({behavior:'smooth'});
+      // TODO: replace with real POST to your endpoint
+    }
+  });
+</script>
+</body>
+</html>
